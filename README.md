@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="icon/play_store_icon_512.png" alt="ZapTune app icon" width="128" />
-
 <img src="./screenshots/hero-banner.svg" alt="ZapTune — Fast Android Media Downloader, Ad-Free YouTube and Music Player" width="100%" />
 
 <br/><br/>
