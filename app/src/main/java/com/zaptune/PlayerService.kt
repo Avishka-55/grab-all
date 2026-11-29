@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -27,6 +28,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.MediaStore
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -74,14 +76,15 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
         const val ACTION_PREV = "com.zaptune.player.PREV"
         const val ACTION_STOP = "com.zaptune.player.STOP"
         const val EXTRA_PATHS = "paths"
+        const val EXTRA_URIS = "uris"
         const val EXTRA_INDEX = "index"
         const val EXTRA_FOLDER_LABEL = "folder_label"
         const val EXTRA_SEEK_MS = "seek_ms"
         const val EXTRA_URI = "uri"
         const val EXTRA_TITLE = "title"
         const val NOTIFICATION_ID = 2
-        const val CHANNEL_ID = "graball_player"
-        private const val LAST_PREFS = "graball_player_last"
+        const val CHANNEL_ID = "zaptune_player"
+        private const val LAST_PREFS = "zaptune_player_last"
         private const val KEY_LAST_PATH = "last_path"
         private const val KEY_LAST_FOLDER = "last_folder"
         private const val KEY_LAST_POS_MS = "last_pos_ms"
@@ -153,6 +156,8 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
     private var playbackGen = 0
     private var hasAudioFocus = false
     private var playlist: List<File> = emptyList()
+    private var playlistUris: List<Uri?> = emptyList()
+    private val uriLookupCache = mutableMapOf<String, Uri?>()
     private var index = -1
     private var folderLabel: String = ""
     private var shuffleEnabled = false
@@ -376,6 +381,7 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
         when (intent?.action) {
             ACTION_PLAY -> {
                 val paths = intent.getStringArrayListExtra(EXTRA_PATHS) ?: arrayListOf()
+                val uriStrings = intent.getStringArrayListExtra(EXTRA_URIS)
                 val idx = intent.getIntExtra(EXTRA_INDEX, 0)
                 folderLabel = intent.getStringExtra(EXTRA_FOLDER_LABEL).orEmpty()
                 val seekMs = intent.getIntExtra(EXTRA_SEEK_MS, 0).coerceAtLeast(0)
@@ -383,6 +389,9 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
                     externalUri = null
                     externalTitle = ""
                     playlist = paths.map { File(it) }
+                    playlistUris = paths.mapIndexed { i, _ ->
+                        uriStrings?.getOrNull(i)?.takeIf { it.isNotBlank() }?.let { Uri.parse(it) }
+                    }
                     index = idx.coerceIn(0, playlist.size - 1)
                     startPlayback(initialSeekMs = seekMs)
                 }
@@ -393,6 +402,7 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
                 if (!uriStr.isNullOrBlank()) {
                     val uri = Uri.parse(uriStr)
                     playlist = emptyList()
+                    playlistUris = emptyList()
                     index = -1
                     folderLabel = "External Audio"
                     externalUri = uri
@@ -625,6 +635,36 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
             .apply()
     }
 
+    private fun currentUri(): Uri? = playlistUris.getOrNull(index)
+
+    // Resolve a MediaStore content:// URI for a local file (scoped storage
+    // blocks raw file-path reads on Android 10+ when targetSdk is 29+).
+    // Results are cached per path; null means "no MediaStore entry".
+    private fun resolveMediaStoreUri(file: File): Uri? {
+        val path = file.absolutePath
+        if (uriLookupCache.containsKey(path)) return uriLookupCache[path]
+        val uri = try {
+            contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Audio.Media._ID),
+                "${MediaStore.Audio.Media.DATA} = ?",
+                arrayOf(path),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val id = cursor.getLong(0)
+                    if (id >= 0) ContentUris.withAppendedId(
+                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
+                    ) else null
+                } else null
+            }
+        } catch (_: Exception) {
+            null
+        }
+        uriLookupCache[path] = uri
+        return uri
+    }
+
     private fun startPlayback(initialSeekMs: Int = 0) {
         val file = currentFile() ?: return
         val gen = ++playbackGen
@@ -638,11 +678,22 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
         releasePlayer(abandonAudioFocus = false)
         ensureAudioFocus()
         loadTrackArtAndMetaAsync(file)
+        // Prefer the MediaStore content:// URI: raw file-path reads are
+        // blocked by scoped storage on Android 10+ (targetSdk 34, no legacy
+        // flag), while content URIs play fine. Falls back to the raw path
+        // when no MediaStore entry exists.
+        val playbackUri = currentUri() ?: resolveMediaStoreUri(file) ?: Uri.fromFile(file)
         if (AudioFormats.isMidiFile(file.name)) {
             usedLegacyFallback = true
-            startLegacyFilePlayback(file, gen)
+            if (playbackUri.scheme == "content") {
+                startLegacyUriPlayback(playbackUri, gen)
+            } else {
+                startLegacyFilePlayback(file, gen)
+            }
+        } else if (playbackUri.scheme == "content") {
+            startExoPlayback(playbackUri, gen, fallbackFile = null, fallbackUri = playbackUri)
         } else {
-            startExoPlayback(Uri.fromFile(file), gen, fallbackFile = file, fallbackUri = null)
+            startExoPlayback(playbackUri, gen, fallbackFile = file, fallbackUri = null)
         }
     }
 
@@ -755,7 +806,19 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build()
                 )
-                setDataSource(file.absolutePath)
+                try {
+                    setDataSource(file.absolutePath)
+                } catch (e: Exception) {
+                    // Surface the failure: playback must never fail silently.
+                    if (gen == playbackGen) {
+                        Toast.makeText(
+                            applicationContext,
+                            "Unsupported or unreadable audio format",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    throw e
+                }
                 setOnCompletionListener(this@PlayerService)
                 setOnErrorListener { failedMp, what, _ ->
                     // Ignore stale players or benign -38 state-query errors
@@ -811,7 +874,19 @@ class PlayerService : Service(), MediaPlayer.OnCompletionListener,
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build()
                 )
-                setDataSource(applicationContext, uri)
+                try {
+                    setDataSource(applicationContext, uri)
+                } catch (e: Exception) {
+                    // Surface the failure: playback must never fail silently.
+                    if (gen == playbackGen) {
+                        Toast.makeText(
+                            applicationContext,
+                            "Unsupported or unreadable audio format",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    throw e
+                }
                 setOnCompletionListener(this@PlayerService)
                 setOnErrorListener { failedMp, what, _ ->
                     if (gen != playbackGen || failedMp !== legacyPlayer || what == -38) {

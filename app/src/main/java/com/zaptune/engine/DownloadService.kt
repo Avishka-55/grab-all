@@ -88,7 +88,7 @@ class DownloadService : Service() {
 
         /**
          * Published files for this download, relative to
-         * Downloads/GrabAll ("video.mp4", "My Playlist/01 - Song.mp3").
+         * Downloads/ZapTune ("video.mp4", "My Playlist/01 - Song.mp3").
          * The COMPLETE state carries the latest one, so the Downloads
          * screen's Open button knows what to open.
          */
@@ -279,7 +279,7 @@ class DownloadService : Service() {
             }
             // Playlist files live in a subfolder under the URL's staging dir
             // (e.g. <staging>/<Playlist Title>/01 - Song.mp3). Route every
-            // download into its platform folder under Downloads/GrabAll/
+            // download into its platform folder under Downloads/ZapTune/
             // (YouTube/Audio, YouTube/Video, YouTube/<Playlist>, TikTok, etc.).
             val stagingRoot = RuntimePaths.stagingDirFor(this, session.url)
             val playlistSubfolder = try {
@@ -986,7 +986,7 @@ class DownloadService : Service() {
 
     companion object {
         private const val TAG = "DownloadService"
-        private const val CHANNEL_ID = "graball_downloads"
+        private const val CHANNEL_ID = "zaptune_downloads"
         private const val NOTIFICATION_ID = 1
 
         /** Bump when the bundled native assets change, to force re-extraction. */
@@ -1024,7 +1024,7 @@ class DownloadService : Service() {
 
         private val paramsByUrl = mutableMapOf<String, DownloadParams>()
 
-        private const val PARAMS_PREFS = "graball_download_params"
+        private const val PARAMS_PREFS = "zaptune_download_params"
 
         private fun saveParams(context: Context, url: String, p: DownloadParams) {
             try {

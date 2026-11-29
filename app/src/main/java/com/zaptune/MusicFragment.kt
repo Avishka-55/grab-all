@@ -7,6 +7,7 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
@@ -104,7 +105,11 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
         val folderPath: String,
         val folderName: String,
         val isSdCard: Boolean,
-        val durationMs: Long
+        val durationMs: Long,
+        // MediaStore content:// URI for this track (null when the file has no
+        // MediaStore entry). Playback prefers it over the raw file path,
+        // which scoped storage blocks on Android 10+ (targetSdk 34).
+        val contentUri: Uri? = null
     )
 
     private data class MusicFolder(
@@ -1419,12 +1424,18 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
         } else {
             arrayListOf(last.file.absolutePath)
         }
+        val uris = if (idx >= 0) {
+            ArrayList(scopeTracks.map { it.contentUri?.toString() ?: "" })
+        } else {
+            arrayListOf("")
+        }
         val startIdx = if (idx >= 0) idx else 0
         YouTubePlaybackService.stopAndClear(requireContext())
         startService(
             Intent(requireContext(), PlayerService::class.java).apply {
                 action = PlayerService.ACTION_PLAY
                 putStringArrayListExtra(PlayerService.EXTRA_PATHS, paths)
+                putStringArrayListExtra(PlayerService.EXTRA_URIS, uris)
                 putExtra(PlayerService.EXTRA_INDEX, startIdx)
                 putExtra(PlayerService.EXTRA_FOLDER_LABEL, last.folderLabel.ifBlank { "All Music" })
                 putExtra(PlayerService.EXTRA_SEEK_MS, last.positionMs)
@@ -2145,6 +2156,31 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
     // ---- Scanning Internal Storage + SD Card & Filtering Recordings ----
 
     @Suppress("DEPRECATION")
+    // Resolve a MediaStore content:// URI for a file found by folder walk
+    // (formats some OEM MediaStore indexes skip, e.g. .opus/.flac).
+    // Raw file paths are blocked by scoped storage on Android 10+ when
+    // targetSdk is 29+, so playback must use the content URI.
+    private fun resolveMediaStoreUri(ctx: Context, file: File): Uri? {
+        return try {
+            ctx.contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Audio.Media._ID),
+                "${MediaStore.Audio.Media.DATA} = ?",
+                arrayOf(file.absolutePath),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val id = cursor.getLong(0)
+                    if (id >= 0) ContentUris.withAppendedId(
+                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
+                    ) else null
+                } else null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun loadLibrary(force: Boolean = false) {
         val appCtx = context?.applicationContext ?: return
         val now = System.currentTimeMillis()
@@ -2161,6 +2197,7 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
 
         try {
             val projection = arrayOf(
+                MediaStore.Audio.Media._ID,
                 MediaStore.Audio.Media.DATA,
                 MediaStore.Audio.Media.DURATION
             )
@@ -2170,22 +2207,28 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
                 MediaStore.Audio.Media.DATE_MODIFIED + " DESC"
             )?.use { cursor ->
                 val dataCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
+                val idCol = cursor.getColumnIndex(MediaStore.Audio.Media._ID)
                 val durCol = cursor.getColumnIndex(MediaStore.Audio.Media.DURATION)
                 while (cursor.moveToNext()) {
                     val path = if (dataCol >= 0) cursor.getString(dataCol) else null
                     val durMs = if (durCol >= 0) cursor.getLong(durCol) else 0L
+                    val mediaId = if (idCol >= 0) cursor.getLong(idCol) else -1L
                     if (path.isNullOrBlank()) continue
                     val file = File(path)
                     if (!file.isFile || !isMusicFile(file.name)) continue
                     if (durMs in 1L..11_999L) continue
                     val parent = file.parentFile ?: continue
                     val isSd = !file.absolutePath.startsWith(internalRoot)
+                    val contentUri = if (mediaId >= 0) ContentUris.withAppendedId(
+                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mediaId
+                    ) else null
                     byPath[file.absolutePath] = AudioTrack(
                         file = file,
                         folderPath = parent.absolutePath,
                         folderName = friendlyFolderName(parent, "Storage"),
                         isSdCard = isSd,
-                        durationMs = durMs
+                        durationMs = durMs,
+                        contentUri = contentUri
                     )
                 }
             }
@@ -2199,8 +2242,12 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
             if (root != null) volumeRoots.add(root)
         }
         for (vol in volumeRoots) {
-            val grabDir = File(File(vol, Environment.DIRECTORY_DOWNLOADS), "GrabAll")
-            if (grabDir.isDirectory) {
+            // Scan the new Downloads/ZapTune folder AND the legacy
+            // Downloads/GrabAll folder, so songs downloaded before the
+            // rename keep showing up.
+            for (appDirName in listOf("ZapTune", "GrabAll")) {
+                val grabDir = File(File(vol, Environment.DIRECTORY_DOWNLOADS), appDirName)
+                if (!grabDir.isDirectory) continue
                 grabDir.walkTopDown()
                     .filter { it.isFile && it.canRead() && isMusicFile(it.name) }
                     .forEach { file ->
@@ -2210,9 +2257,10 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
                             byPath[file.absolutePath] = AudioTrack(
                                 file = file,
                                 folderPath = parent.absolutePath,
-                                folderName = friendlyFolderName(parent, "GrabAll"),
+                                folderName = friendlyFolderName(parent, appDirName),
                                 isSdCard = isSd,
-                                durationMs = 0L
+                                durationMs = 0L,
+                                contentUri = resolveMediaStoreUri(appCtx, file)
                             )
                         }
                     }
@@ -2241,7 +2289,8 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
                                     folderPath = parent.absolutePath,
                                     folderName = friendlyFolderName(parent, dir.name),
                                     isSdCard = isSd,
-                                    durationMs = 0L
+                                    durationMs = 0L,
+                                    contentUri = resolveMediaStoreUri(appCtx, file)
                                 )
                             }
                         }
@@ -2261,7 +2310,7 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
                     isAutoExcluded = isRecordingOrSystemFolder(path)
                 )
             }.sortedWith(
-                compareByDescending<MusicFolder> { it.path.contains("/GrabAll", ignoreCase = true) }
+                compareByDescending<MusicFolder> { it.path.contains("/ZapTune", ignoreCase = true) || it.path.contains("/GrabAll", ignoreCase = true) }
                     .thenByDescending { it.tracks.size }
                     .thenBy { it.name.lowercase() }
             )
@@ -2298,7 +2347,7 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
 
     private fun isRecordingOrSystemFolder(folderPath: String): Boolean {
         val lower = folderPath.lowercase()
-        if (lower.contains("/graball")) return false
+        if (lower.contains("/graball") || lower.contains("/zaptune")) return false
         return RECORDING_KEYWORDS.any { keyword -> lower.contains(keyword) }
     }
 
@@ -2860,6 +2909,10 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
                     PlayerService.EXTRA_PATHS,
                     ArrayList(tracks.map { it.file.absolutePath })
                 )
+                putStringArrayListExtra(
+                    PlayerService.EXTRA_URIS,
+                    ArrayList(tracks.map { it.contentUri?.toString() ?: "" })
+                )
                 putExtra(PlayerService.EXTRA_INDEX, startIndex)
                 putExtra(PlayerService.EXTRA_FOLDER_LABEL, folderLabel)
             }
@@ -3095,7 +3148,7 @@ class MusicFragment : Fragment(), MainActivity.TabFragment {
     }
 
     companion object {
-        private const val MUSIC_PREFS = "graball_music_folders"
+        private const val MUSIC_PREFS = "zaptune_music_folders"
         private const val KEY_INCLUDED_FOLDERS = "included_folders"
         private const val KEY_HIDDEN_FOLDERS = "hidden_folders"
         private const val KEY_SORT_MODE = "sort_mode"

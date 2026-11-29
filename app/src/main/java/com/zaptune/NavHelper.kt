@@ -22,7 +22,7 @@ import com.zaptune.engine.DownloadProgressBus
  */
 object NavHelper {
 
-    const val FLOATING_AUDIO_TAG = "graball_floating_audio"
+    const val FLOATING_AUDIO_TAG = "zaptune_floating_audio"
 
     fun switchTab(
         from: Activity,
@@ -76,7 +76,7 @@ object NavHelper {
             badgeView?.let { return it }
             val navTab = activity.findViewById<LinearLayout>(R.id.navDownloads) ?: return null
             val firstChild = navTab.getChildAt(0) ?: return null
-            val existing = navTab.findViewWithTag<TextView>("graball_dl_badge")
+            val existing = navTab.findViewWithTag<TextView>("zaptune_dl_badge")
             if (existing != null) {
                 badgeView = existing
                 return existing
@@ -107,7 +107,7 @@ object NavHelper {
             }
 
             val badge = TextView(activity).apply {
-                tag = "graball_dl_badge"
+                tag = "zaptune_dl_badge"
                 textSize = 9.5f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)

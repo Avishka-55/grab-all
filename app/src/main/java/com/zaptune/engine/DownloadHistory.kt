@@ -10,7 +10,7 @@ import java.io.File
  *
  * One line per finished download in filesDir/history.txt, tab
  * separated: timestamp, status (Done/Failed), mode label, url, detail,
- * published file (relative to Downloads/GrabAll, "" when unknown —
+ * published file (relative to Downloads/ZapTune, "" when unknown —
  * older entries predate the field). Newlines/tabs inside fields are
  * flattened so the file stays one-line-per-entry. Capped at 50 entries,
  * oldest dropped first.
@@ -23,7 +23,7 @@ object DownloadHistory {
         val mode: String,
         val url: String,
         val detail: String,
-        /** Published file relative to Downloads/GrabAll or content:// URI, "" if unknown. */
+        /** Published file relative to Downloads/ZapTune or content:// URI, "" if unknown. */
         val file: String = "",
         /** Friendly display title (video/playlist name), "" if older entry. */
         val title: String = ""

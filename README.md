@@ -62,7 +62,7 @@
 
 ## 🌐 Supported Platforms (1,750+ Sites)
 
-Paste any link, share directly from another app (**Share → ZapTune**), or browse inside ZapTune's built-in Quick Sites browser — downloads are automatically organized into per-platform folders under `Downloads/GrabAll/` (created only when you download from that platform).
+Paste any link, share directly from another app (**Share → ZapTune**), or browse inside ZapTune's built-in Quick Sites browser — downloads are automatically organized into per-platform folders under `Downloads/ZapTune/` (created only when you download from that platform).
 
 <div align="center">
 
@@ -124,11 +124,11 @@ Paste any link, share directly from another app (**Share → ZapTune**), or brow
 <td width="50%" valign="top">
 
 ### 📁 Clean Storage, WhatsApp Status & Self-Updater
-- **Smart On-Demand Platform Folders:** Saves cleanly into `Downloads/GrabAll/` — creating subfolders only when you download from that platform:
+- **Smart On-Demand Platform Folders:** Saves cleanly into `Downloads/ZapTune/` — creating subfolders only when you download from that platform:
   - `YouTube/Audio/`, `YouTube/Video/`, `YouTube/<Playlist Title>/`
   - `TikTok/`, `Instagram/`, `Facebook/`, `X/`, `Reddit/`, `SoundCloud/`, `WhatsApp Status/`, `Other/`
 - **WhatsApp Status Viewer & Saver:** Smooth 60fps Images & Videos tabs with full-screen in-app preview before saving.
-- **Your existing files stay put:** downloads still land in `Downloads/GrabAll/` — the folder name is unchanged from earlier versions so nothing you already downloaded moves.
+- **Your existing files stay put:** new downloads land in `Downloads/ZapTune/`; files you downloaded before stay in `Downloads/GrabAll/` and the Music tab still finds them there.
 - **In-App `yt-dlp` Self-Updater:** Update `yt-dlp` directly from GitHub (Stable or Nightly) inside Settings whenever YouTube changes — no APK reinstall required.
 - **Optional On-Device Cookies:** Import `cookies.txt` locally for private or age-restricted videos; cookies never leave your phone.
 
@@ -163,7 +163,7 @@ flowchart LR
     T1 -->|"Restricted / Other Sites"| T2
     T1 --> PIPE["Decoupled Convert Pool<br/>Bundled FFmpeg (M4A copy / LAME MP3 / MP4 mux)"]
     T2 --> PIPE
-    PIPE --> MS["MediaStore Publisher<br/>Downloads/GrabAll/&lt;Platform&gt;/"]
+    PIPE --> MS["MediaStore Publisher<br/>Downloads/ZapTune/&lt;Platform&gt;/"]
     MS --> PLAY["Media3 ExoPlayer + Lyrics + MediaSession"]
 ```
 

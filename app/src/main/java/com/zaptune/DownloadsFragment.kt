@@ -661,8 +661,8 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
         countSubView.text = when {
             activeCount > 0 && finishedCount > 0 -> "$activeCount active · $finishedCount saved"
             activeCount > 0 -> "$activeCount active download${if (activeCount == 1) "" else "s"}"
-            totalCount > 0 -> "$totalCount item${if (totalCount == 1) "" else "s"} · Downloads/GrabAll"
-            else -> "Saved in Downloads/GrabAll"
+            totalCount > 0 -> "$totalCount item${if (totalCount == 1) "" else "s"} · Downloads/ZapTune"
+            else -> "Saved in Downloads/ZapTune"
         }
 
         btnClearCompleted.visibility = if (finishedCount > 0) View.VISIBLE else View.GONE
@@ -798,10 +798,10 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
             (!output.startsWith("content://") && output.contains('/'))
 
         if (isPlaylist) {
-            val relSubfolder = resolvePlaylistRelativeFolder(ctx, url, isAudio, output)
+            val (relSubfolder, rootName) = resolvePlaylistRelativeFolder(ctx, url, isAudio, output)
             val zapTuneRoot = File(
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "GrabAll"
+                rootName
             )
             val folderDir = if (!relSubfolder.isNullOrBlank()) {
                 File(zapTuneRoot, relSubfolder)
@@ -819,12 +819,12 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
                 (activity as? MainActivity)?.openMusicWithIntent(musicIntent)
                 return
             } else {
-                if (openFolderInFileManager(ctx, relSubfolder, folderDir)) {
+                if (openFolderInFileManager(ctx, relSubfolder, folderDir, rootName)) {
                     return
                 }
                 Toast.makeText(
                     ctx,
-                    "Saved in Downloads/GrabAll/${relSubfolder ?: ""}".trimEnd('/'),
+                    "Saved in Downloads/$rootName/${relSubfolder ?: ""}".trimEnd('/'),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -847,12 +847,14 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
         return AudioFormats.isSupportedOpenAudioFile(output)
     }
 
+    // Returns (subfolder, rootFolderName). Root is "ZapTune" for new
+    // downloads, "GrabAll" for legacy downloads still in the old folder.
     private fun resolvePlaylistRelativeFolder(
         ctx: Context,
         url: String,
         isAudio: Boolean,
         output: String
-    ): String? {
+    ): Pair<String?, String> {
         if (output.startsWith("content://") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
                 ctx.contentResolver.query(
@@ -864,10 +866,12 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
                 )?.use { cursor ->
                     if (cursor.moveToFirst()) {
                         val rel = cursor.getString(0).orEmpty().trim('/')
-                        val idx = rel.indexOf("ZapTune/", ignoreCase = true)
-                        if (idx >= 0) {
-                            val sub = rel.substring(idx + "ZapTune/".length).trim('/')
-                            if (sub.isNotBlank()) return sub
+                        for ((marker, root) in listOf("ZapTune/" to "ZapTune", "GrabAll/" to "GrabAll")) {
+                            val idx = rel.indexOf(marker, ignoreCase = true)
+                            if (idx >= 0) {
+                                val sub = rel.substring(idx + marker.length).trim('/')
+                                if (sub.isNotBlank()) return sub to root
+                            }
                         }
                     }
                 }
@@ -875,20 +879,20 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
             }
         } else if (!output.startsWith("content://") && output.contains('/')) {
             val sub = output.substringBeforeLast('/').trim('/')
-            if (sub.isNotBlank()) return sub
+            if (sub.isNotBlank()) return sub to "ZapTune"
         }
         val title = rowDisplayTitle[url]?.takeIf {
             it.isNotBlank() && !it.startsWith("YouTube Playlist")
         }
         return if (title != null) {
-            MediaStorePublisher.targetSubfolder(url, isAudio, title)
+            MediaStorePublisher.targetSubfolder(url, isAudio, title) to "ZapTune"
         } else {
-            MediaStorePublisher.platformFolderForUrl(url)
+            MediaStorePublisher.platformFolderForUrl(url) to "ZapTune"
         }
     }
 
-    private fun openFolderInFileManager(ctx: Context, folderName: String?, folderDir: File): Boolean {
-        val relSub = if (!folderName.isNullOrBlank()) "Download/GrabAll/$folderName" else "Download/GrabAll"
+    private fun openFolderInFileManager(ctx: Context, folderName: String?, folderDir: File, rootName: String = "ZapTune"): Boolean {
+        val relSub = if (!folderName.isNullOrBlank()) "Download/$rootName/$folderName" else "Download/$rootName"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 val docUri = DocumentsContract.buildDocumentUri(
@@ -917,7 +921,7 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
             startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
             Toast.makeText(
                 ctx,
-                "Folder: Downloads/GrabAll/${folderName ?: ""}".trimEnd('/'),
+                "Folder: Downloads/$rootName/${folderName ?: ""}".trimEnd('/'),
                 Toast.LENGTH_LONG
             ).show()
             return true

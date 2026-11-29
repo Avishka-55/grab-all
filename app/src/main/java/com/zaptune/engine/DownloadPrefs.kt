@@ -12,7 +12,7 @@ import android.content.Context
  * to prevent. Playlist panels therefore default to First 20.
  */
 object DownloadPrefs {
-    private const val FILE = "graball_prefs"
+    private const val FILE = "zaptune_prefs"
     private const val KEY_QUALITY = "quality"
     private const val KEY_AUDIO = "audio"
     private const val KEY_PLAYLIST = "playlist"

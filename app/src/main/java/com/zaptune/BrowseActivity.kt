@@ -622,7 +622,7 @@ class BrowseActivity : AppCompatActivity() {
             "%(title)s.%(ext)s"
         } else {
             // v0.7.5: a playlist lands in its own folder named after
-            // it (Downloads/GrabAll/<Playlist Title>).
+            // it (Downloads/ZapTune/<Playlist Title>).
             "%(playlist_title)s/%(playlist_index)s - %(title)s.%(ext)s"
         }
         val template = File(staging, fileName).absolutePath
