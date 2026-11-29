@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">GrabAll</string>
+    <string name="app_name">ZapTune</string>
     <string name="skeleton_note">Download videos on your phone, with your own YouTube session.</string>
     <string name="cookies_saved">Signed in to YouTube ✓</string>
     <string name="cookies_missing">Not signed in</string>
@@ -62,5 +62,5 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">← Back</string>
     <string name="settings_session">YouTube session</string>
-    <string name="settings_session_help">Your YouTube sign-in stays on this phone only and is never sent anywhere. Sign in directly inside GrabAll to unlock VPN playback, downloads, Like/Subscribe, and logged-in YouTube Web.</string>
+    <string name="settings_session_help">Your YouTube sign-in stays on this phone only and is never sent anywhere. Sign in directly inside ZapTune to unlock VPN playback, downloads, Like/Subscribe, and logged-in YouTube Web.</string>
 </resources>

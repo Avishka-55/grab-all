@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/graball_bg">
+    android:background="@color/zaptune_bg">
 
     <ScrollView
         android:id="@+id/contentScroll"
@@ -29,7 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/settings_title"
-                android:textColor="@color/graball_text"
+                android:textColor="@color/zaptune_text"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -74,7 +74,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="YouTube Account"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -86,7 +86,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="Not signed in"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -99,7 +99,7 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:text="Sign in"
-                    android:textColor="@color/graball_text"
+                    android:textColor="@color/zaptune_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -113,7 +113,7 @@
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
                     android:text="Out"
-                    android:textColor="@color/graball_subtext"
+                    android:textColor="@color/zaptune_subtext"
                     android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -127,7 +127,7 @@
                 android:layout_marginBottom="6dp"
                 android:letterSpacing="0.08"
                 android:text="PLAYBACK"
-                android:textColor="@color/graball_subtext"
+                android:textColor="@color/zaptune_subtext"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -159,7 +159,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Audio-only on screen off"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -167,7 +167,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="Saves battery &amp; mobile data"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -202,7 +202,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="SponsorBlock"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -210,7 +210,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="Auto-skip sponsors &amp; intros"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -245,7 +245,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Pre-buffer Next Songs"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -253,7 +253,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="Preload first ~20s &amp; cover of next 2 songs in Audio-Only"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -273,7 +273,7 @@
                 android:layout_marginBottom="6dp"
                 android:letterSpacing="0.08"
                 android:text="DOWNLOADS"
-                android:textColor="@color/graball_subtext"
+                android:textColor="@color/zaptune_subtext"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -298,14 +298,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Parallel Downloads"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="14sp" />
 
                     <TextView
                         android:id="@+id/settingsConcurrencyStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/graball_orange"
+                        android:textColor="@color/zaptune_orange"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -326,7 +326,7 @@
                         android:background="@drawable/yt_chip_selected"
                         android:gravity="center"
                         android:text="Auto"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -339,7 +339,7 @@
                         android:background="@drawable/yt_chip_bg"
                         android:gravity="center"
                         android:text="1"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -352,7 +352,7 @@
                         android:background="@drawable/yt_chip_bg"
                         android:gravity="center"
                         android:text="2"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -365,7 +365,7 @@
                         android:background="@drawable/yt_chip_bg"
                         android:gravity="center"
                         android:text="3"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -378,7 +378,7 @@
                         android:background="@drawable/yt_chip_bg"
                         android:gravity="center"
                         android:text="4"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -390,7 +390,7 @@
                         android:background="@drawable/yt_chip_bg"
                         android:gravity="center"
                         android:text="6"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -419,7 +419,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Audio Format"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -428,7 +428,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="M4A skips re-encoding (~10× faster)"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -445,7 +445,7 @@
                             android:background="@drawable/yt_chip_selected"
                             android:gravity="center"
                             android:text="M4A"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
 
@@ -456,7 +456,7 @@
                             android:background="@drawable/yt_chip_bg"
                             android:gravity="center"
                             android:text="MP3"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -472,7 +472,7 @@
                 android:layout_marginBottom="6dp"
                 android:letterSpacing="0.08"
                 android:text="STORAGE &amp; ENGINE"
-                android:textColor="@color/graball_subtext"
+                android:textColor="@color/zaptune_subtext"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -504,7 +504,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Player &amp; Thumbnail Cache"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -513,7 +513,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="0.0 MB used"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -526,7 +526,7 @@
                         android:paddingStart="13dp"
                         android:paddingEnd="13dp"
                         android:text="Clear"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -558,7 +558,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="yt-dlp Engine"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -567,7 +567,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="2026.10.26 (bundled) · Auto Wi-Fi"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -575,7 +575,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="›"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="22sp" />
                 </LinearLayout>
 
@@ -606,7 +606,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Background Battery"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -615,7 +615,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="Keep screen-locked downloads &amp; audio alive"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -628,7 +628,7 @@
                         android:paddingStart="13dp"
                         android:paddingEnd="13dp"
                         android:text="Allow"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -643,7 +643,7 @@
                 android:layout_marginBottom="6dp"
                 android:letterSpacing="0.08"
                 android:text="APP &amp; UPDATES"
-                android:textColor="@color/graball_subtext"
+                android:textColor="@color/zaptune_subtext"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -675,8 +675,8 @@
                             android:id="@+id/settingsAppVersion"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="GrabAll v1.5.7"
-                            android:textColor="@color/graball_text"
+                            android:text="ZapTune v1.5.7"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -685,7 +685,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="Tap Check to look for new releases"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
@@ -698,7 +698,7 @@
                         android:paddingStart="13dp"
                         android:paddingEnd="13dp"
                         android:text="Check"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -728,7 +728,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Update notifications"
-                            android:textColor="@color/graball_text"
+                            android:textColor="@color/zaptune_text"
                             android:textSize="14sp" />
 
                         <TextView
@@ -736,7 +736,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="Silent · once per new version"
-                            android:textColor="@color/graball_subtext"
+                            android:textColor="@color/zaptune_subtext"
                             android:textSize="11.5sp" />
                     </LinearLayout>
 

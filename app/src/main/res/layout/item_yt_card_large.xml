@@ -34,7 +34,7 @@
             android:paddingTop="3dp"
             android:paddingEnd="7dp"
             android:paddingBottom="3dp"
-            android:textColor="@color/graball_text"
+            android:textColor="@color/zaptune_text"
             android:textSize="11sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/itemThumb"
@@ -74,7 +74,7 @@
                     android:layout_height="match_parent"
                     android:background="@drawable/yt_chip_bg"
                     android:gravity="center"
-                    android:textColor="@color/graball_text"
+                    android:textColor="@color/zaptune_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -98,7 +98,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:textColor="@color/graball_text"
+                    android:textColor="@color/zaptune_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:textColor="@color/graball_subtext"
+                    android:textColor="@color/zaptune_subtext"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -131,7 +131,7 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:text="⬇ Save"
-                android:textColor="@color/graball_text"
+                android:textColor="@color/zaptune_text"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -145,7 +145,7 @@
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
                 android:text="+ Queue"
-                android:textColor="@color/graball_subtext"
+                android:textColor="@color/zaptune_subtext"
                 android:textSize="11.5sp" />
 
             <View
@@ -160,7 +160,7 @@
                 android:background="@drawable/yt_chip_bg"
                 android:gravity="center"
                 android:text="☆"
-                android:textColor="@color/graball_subtext"
+                android:textColor="@color/zaptune_subtext"
                 android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>

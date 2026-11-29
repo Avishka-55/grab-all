@@ -29,7 +29,7 @@ jobs:
           if ! gh release view runtime-latest --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release create runtime-latest --repo "${{ github.repository }}" \
               --prerelease --title "Runtime assets (internal)" \
-              --notes "Internal native runtime zips for GrabAll (not a user release)."
+              --notes "Internal native runtime zips for ZapTune (not a user release)."
           fi
 
   ytdlp:

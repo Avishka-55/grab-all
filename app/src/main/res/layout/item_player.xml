@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="@color/graball_text"
+        android:textColor="@color/zaptune_text"
         android:textSize="15sp" />
 
 </LinearLayout>

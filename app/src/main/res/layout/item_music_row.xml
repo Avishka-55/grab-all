@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/graball_text"
+            android:textColor="@color/zaptune_text"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/graball_subtext"
+            android:textColor="@color/zaptune_subtext"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -55,7 +55,7 @@
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
         android:text="▶"
-        android:textColor="@color/graball_orange"
+        android:textColor="@color/zaptune_orange"
         android:textSize="12sp"
         android:textStyle="bold" />
 </LinearLayout>

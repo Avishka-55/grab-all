@@ -47,7 +47,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: graball-debug
+          name: zaptune-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 3
 
@@ -109,13 +109,13 @@ jobs:
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
           TAG="${GITHUB_REF#refs/tags/}"
-          NAMED_APK="app/build/outputs/apk/release/GrabAll-${TAG}.apk"
+          NAMED_APK="app/build/outputs/apk/release/ZapTune-${TAG}.apk"
           cp "$APK" "$NAMED_APK"
-          gh release create "$TAG" "$NAMED_APK" --title "$TAG" --notes "GrabAll $TAG"
+          gh release create "$TAG" "$NAMED_APK" --title "$TAG" --notes "ZapTune $TAG"
       - name: Upload release APK
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: graball-release
-          path: app/build/outputs/apk/release/GrabAll-*.apk
+          name: zaptune-release
+          path: app/build/outputs/apk/release/ZapTune-*.apk
           retention-days: 3

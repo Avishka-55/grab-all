@@ -1,12 +1,14 @@
 <div align="center">
 
-<img src="./screenshots/hero-banner.svg" alt="GrabAll — Fast Android Media Downloader, Ad-Free YouTube and Music Player" width="100%" />
+<img src="icon/play_store_icon_512.png" alt="ZapTune app icon" width="128" />
+
+<img src="./screenshots/hero-banner.svg" alt="ZapTune — Fast Android Media Downloader, Ad-Free YouTube and Music Player" width="100%" />
 
 <br/><br/>
 
-[![Latest Release](https://img.shields.io/github/v/release/Avishka-55/grab-all?style=for-the-badge&color=FF6B00&labelColor=141625&logo=android&logoColor=white)](https://github.com/Avishka-55/grab-all/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/Avishka-55/zaptune?style=for-the-badge&color=FF6B00&labelColor=141625&logo=android&logoColor=white)](https://github.com/Avishka-55/zaptune/releases/latest)
 [![Supported Sites](https://img.shields.io/badge/Supported_Sites-1750%2B-A855F7?style=for-the-badge&labelColor=141625)](#supported-platforms)
-<a href="https://github.com/Avishka-55/grab-all/actions/workflows/android.yml"><img src="https://github.com/Avishka-55/grab-all/actions/workflows/android.yml/badge.svg" height="28" alt="Android CI" /></a>
+<a href="https://github.com/Avishka-55/zaptune/actions/workflows/android.yml"><img src="https://github.com/Avishka-55/zaptune/actions/workflows/android.yml/badge.svg" height="28" alt="Android CI" /></a>
 [![Android 5.0–16](https://img.shields.io/badge/Android-5.0%20%E2%80%93%2016%20(API%2021%2B)-22C55E?style=for-the-badge&labelColor=141625&logo=android&logoColor=white)](#download--install)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-FF2E93?style=for-the-badge&labelColor=141625)](LICENSE)
 
@@ -17,7 +19,7 @@
 
 <br/>
 
-<a href="https://github.com/Avishka-55/grab-all/releases/latest">
+<a href="https://github.com/Avishka-55/zaptune/releases/latest">
   <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20Latest%20APK-FF6B00?style=for-the-badge&logo=android&logoColor=white" height="40" alt="Download Latest APK"/>
 </a>
 
@@ -60,7 +62,7 @@
 
 ## 🌐 Supported Platforms (1,750+ Sites)
 
-Paste any link, share directly from another app (**Share → GrabAll**), or browse inside GrabAll's built-in Quick Sites browser — downloads are automatically organized into per-platform folders under `Downloads/GrabAll/` (created only when you download from that platform).
+Paste any link, share directly from another app (**Share → ZapTune**), or browse inside ZapTune's built-in Quick Sites browser — downloads are automatically organized into per-platform folders under `Downloads/GrabAll/` (created only when you download from that platform).
 
 <div align="center">
 
@@ -126,6 +128,7 @@ Paste any link, share directly from another app (**Share → GrabAll**), or brow
   - `YouTube/Audio/`, `YouTube/Video/`, `YouTube/<Playlist Title>/`
   - `TikTok/`, `Instagram/`, `Facebook/`, `X/`, `Reddit/`, `SoundCloud/`, `WhatsApp Status/`, `Other/`
 - **WhatsApp Status Viewer & Saver:** Smooth 60fps Images & Videos tabs with full-screen in-app preview before saving.
+- **Your existing files stay put:** downloads still land in `Downloads/GrabAll/` — the folder name is unchanged from earlier versions so nothing you already downloaded moves.
 - **In-App `yt-dlp` Self-Updater:** Update `yt-dlp` directly from GitHub (Stable or Nightly) inside Settings whenever YouTube changes — no APK reinstall required.
 - **Optional On-Device Cookies:** Import `cookies.txt` locally for private or age-restricted videos; cookies never leave your phone.
 
@@ -137,10 +140,10 @@ Paste any link, share directly from another app (**Share → GrabAll**), or brow
 
 ## 📥 Download & Install
 
-GrabAll is distributed directly via GitHub Releases (not on Google Play).
+ZapTune is distributed directly via GitHub Releases (not on Google Play).
 
-1. Open the **[Latest Release](https://github.com/Avishka-55/grab-all/releases/latest)** page.
-2. Download `GrabAll-vX.Y.Z.apk` (universal signed APK for both **ARM64** & **ARMv7 32-bit**).
+1. Open the **[Latest Release](https://github.com/Avishka-55/zaptune/releases/latest)** page.
+2. Download `ZapTune-vX.Y.Z.apk` (universal signed APK for both **ARM64** & **ARMv7 32-bit**).
 3. Install the APK on your Android device *(allow "Install unknown apps" for your browser or file manager if prompted)*.
 
 | Requirement | Details |
@@ -155,7 +158,7 @@ GrabAll is distributed directly via GitHub Releases (not on Google Play).
 
 ```mermaid
 flowchart LR
-    UI["GrabAll UI<br/>Grab · YouTube · Music · Status"] --> T1["Tier 1: Fast Native Kotlin Engine<br/>InnerTube API + Multi-Range OkHttp"]
+    UI["ZapTune UI<br/>Grab · YouTube · Music · Status"] --> T1["Tier 1: Fast Native Kotlin Engine<br/>InnerTube API + Multi-Range OkHttp"]
     UI --> T2["Tier 2: Bundled yt-dlp Engine<br/>CPython 3.13 + yt-dlp + QuickJS"]
     T1 -->|"Restricted / Other Sites"| T2
     T1 --> PIPE["Decoupled Convert Pool<br/>Bundled FFmpeg (M4A copy / LAME MP3 / MP4 mux)"]
@@ -175,8 +178,8 @@ flowchart LR
 
 ### Local Debug Build
 ```bash
-git clone https://github.com/Avishka-55/grab-all.git
-cd grab-all
+git clone https://github.com/Avishka-55/zaptune.git
+cd zaptune
 gradle :app:assembleDebug
 # Output: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -196,7 +199,7 @@ Without those secrets, `assembleRelease` still succeeds and outputs an unsigned 
 
 ## 🙏 Open-Source Credits
 
-GrabAll stands on the shoulders of great open-source projects:
+ZapTune stands on the shoulders of great open-source projects:
 
 - **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** (Unlicense) — multi-site extraction engine & self-update target
 - **[FFmpeg](https://ffmpeg.org/)** (LGPLv2.1+ / GPLv3) & **[LAME](https://lame.sourceforge.io/)** (LGPL) — audio/video muxing, cover-art embedding, and MP3/M4A processing
@@ -211,4 +214,4 @@ GrabAll stands on the shoulders of great open-source projects:
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](LICENSE) file for details.
 
-> **Disclaimer:** GrabAll is intended for personal, non-commercial use with content you have the right to download or access. Users are solely responsible for complying with applicable laws and platform terms of service.
+> **Disclaimer:** ZapTune is intended for personal, non-commercial use with content you have the right to download or access. Users are solely responsible for complying with applicable laws and platform terms of service.
