@@ -346,7 +346,10 @@ class MainActivity : AppCompatActivity() {
     private fun resolveTabFromIntent(intent: Intent?): Int {
         if (intent == null) return TAB_GRAB
         if (intent.action == Intent.ACTION_SEND) return TAB_GRAB
-        if (intent.action == Intent.ACTION_VIEW && intent.data != null) return TAB_MUSIC
+        if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
+            // Opened web links (YouTube etc.) go to Grab; local audio files go to Music.
+            return if (intent.data?.scheme == "http" || intent.data?.scheme == "https") TAB_GRAB else TAB_MUSIC
+        }
         if (intent.getBooleanExtra("open_now_playing", false) ||
             !intent.getStringExtra(PlayerActivity.EXTRA_OPEN_FOLDER_PATH).isNullOrBlank() ||
             !intent.getStringExtra(PlayerActivity.EXTRA_OPEN_FOLDER_NAME).isNullOrBlank()
@@ -360,12 +363,14 @@ class MainActivity : AppCompatActivity() {
         if (intent == null) return
         val hasExplicitTab = intent.hasExtra(EXTRA_TAB)
         val isShare = intent.action == Intent.ACTION_SEND
-        val isMusicPayload = (intent.action == Intent.ACTION_VIEW && intent.data != null) ||
+        val isWebLink = intent.action == Intent.ACTION_VIEW &&
+            (intent.data?.scheme == "http" || intent.data?.scheme == "https")
+        val isMusicPayload = (intent.action == Intent.ACTION_VIEW && intent.data != null && !isWebLink) ||
             intent.getBooleanExtra("open_now_playing", false) ||
             !intent.getStringExtra(PlayerActivity.EXTRA_OPEN_FOLDER_PATH).isNullOrBlank() ||
             !intent.getStringExtra(PlayerActivity.EXTRA_OPEN_FOLDER_NAME).isNullOrBlank()
 
-        if (isShare) {
+        if (isShare || isWebLink) {
             selectBottomTab(TAB_GRAB, animate = !isInitialCreate)
             (findTabFragment(TAB_GRAB) as? GrabFragment)?.handleShareIntent(intent)
             return
