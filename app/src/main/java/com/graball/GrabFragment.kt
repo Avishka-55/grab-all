@@ -465,14 +465,21 @@ class GrabFragment : Fragment(), MainActivity.TabFragment {
     }
 
     fun handleShareIntent(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_SEND) return
+        if (intent?.action != Intent.ACTION_SEND && intent?.action != Intent.ACTION_VIEW) return
         if (!::linkInput.isInitialized) {
             pendingShareIntent = intent
             return
         }
-        val shared = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
-        val url = Regex("https?://\\S+").find(shared)?.value
-            ?.trimEnd('.', ',', ';', '!', '?', ')', ']') ?: return
+        // Shared text (ACTION_SEND) or an opened YouTube link (ACTION_VIEW).
+        val url = when (intent.action) {
+            Intent.ACTION_SEND -> {
+                val shared = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+                Regex("https?://\\S+").find(shared)?.value
+                    ?.trimEnd('.', ',', ';', '!', '?', ')', ']')
+            }
+            Intent.ACTION_VIEW -> intent.dataString
+            else -> return
+        } ?: return
         dismissedClipboardUrl = url
         clipboardBanner.visibility = View.GONE
         val kind = LinkDetector.detect(url)
