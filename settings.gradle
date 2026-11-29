@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "GrabAll"
+rootProject.name = "ZapTune"
 include ':app'

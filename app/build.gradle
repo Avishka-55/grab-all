@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace 'com.graball'
+    namespace 'com.zaptune'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.graball'
+        applicationId 'com.zaptune'
         minSdk 21
         targetSdk 34
-        versionCode 110
-        versionName '1.5.22'
+        versionCode 111
+        versionName '1.6.0'
     }
 
     // Release signing activates only when keystore properties are supplied

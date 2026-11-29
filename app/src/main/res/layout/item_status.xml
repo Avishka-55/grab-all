@@ -42,7 +42,7 @@
         android:background="@drawable/yt_chip_bg"
         android:gravity="center"
         android:text="⬇ Save"
-        android:textColor="@color/graball_text"
+        android:textColor="@color/zaptune_text"
         android:textSize="12sp"
         android:textStyle="bold" />
 

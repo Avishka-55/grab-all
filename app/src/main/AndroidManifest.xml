@@ -18,7 +18,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
-        android:name=".GrabAllApp"
+        android:name=".ZapTuneApp"
         android:allowBackup="true"
         android:extractNativeLibs="true"
         android:fullBackupContent="@xml/backup_rules"
@@ -26,7 +26,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
-        android:theme="@style/Theme.GrabAll">
+        android:theme="@style/Theme.ZapTune">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -41,7 +41,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-            <!-- Opened YouTube links land here too (GrabAll in Android's "Open with"). -->
+            <!-- Opened YouTube links land here too (ZapTune in Android's "Open with"). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -91,8 +91,8 @@
             android:name=".PlayerActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:label="GrabAll Music">
-            <!-- Allow setting GrabAll Music as a system default audio player -->
+            android:label="ZapTune Music">
+            <!-- Allow setting ZapTune Music as a system default audio player -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -145,7 +145,7 @@
             android:foregroundServiceType="mediaPlayback" />
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.graball.fileprovider"
+            android:authorities="com.zaptune.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

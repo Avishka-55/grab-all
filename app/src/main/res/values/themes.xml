@@ -7,13 +7,13 @@
          fits the no-toast, no-popup deaths exactly. If v0.5.5
          opens, windowBackground was the killer and the look stays
          (the gradient header carries the design anyway). -->
-    <style name="Theme.GrabAll" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:statusBarColor">@color/graball_nav</item>
-        <item name="android:navigationBarColor">@color/graball_nav</item>
-        <item name="colorAccent">@color/graball_orange</item>
+    <style name="Theme.ZapTune" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@color/zaptune_nav</item>
+        <item name="android:navigationBarColor">@color/zaptune_nav</item>
+        <item name="colorAccent">@color/zaptune_orange</item>
     </style>
 
-    <style name="GrabAllBottomSheetAnim">
+    <style name="ZapTuneBottomSheetAnim">
         <item name="android:windowEnterAnimation">@anim/slide_in_up</item>
         <item name="android:windowExitAnimation">@anim/slide_out_down</item>
     </style>

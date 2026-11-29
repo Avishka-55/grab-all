@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/graball_bg">
+    android:background="@color/zaptune_bg">
 
     <FrameLayout
         android:id="@+id/tabContainer"
@@ -29,7 +29,7 @@
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/graball_nav"
+        android:background="@color/zaptune_nav"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="horizontal"
@@ -68,7 +68,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_nav_grab"
-                    android:tint="@color/graball_orange" />
+                    android:tint="@color/zaptune_orange" />
             </FrameLayout>
 
             <TextView
@@ -77,7 +77,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/nav_grab"
-                android:textColor="@color/graball_orange"
+                android:textColor="@color/zaptune_orange"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -112,7 +112,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_nav_player"
-                    android:tint="@color/graball_tab_text" />
+                    android:tint="@color/zaptune_tab_text" />
             </FrameLayout>
 
             <TextView
@@ -121,7 +121,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/nav_player"
-                android:textColor="@color/graball_tab_text"
+                android:textColor="@color/zaptune_tab_text"
                 android:textSize="11.5sp" />
         </LinearLayout>
 
@@ -155,7 +155,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_nav_downloads"
-                    android:tint="@color/graball_tab_text" />
+                    android:tint="@color/zaptune_tab_text" />
             </FrameLayout>
 
             <TextView
@@ -164,7 +164,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/nav_downloads"
-                android:textColor="@color/graball_tab_text"
+                android:textColor="@color/zaptune_tab_text"
                 android:textSize="11.5sp" />
         </LinearLayout>
 
@@ -198,7 +198,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_nav_settings"
-                    android:tint="@color/graball_tab_text" />
+                    android:tint="@color/zaptune_tab_text" />
 
                 <View
                     android:id="@+id/navSettingsDot"
@@ -217,7 +217,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/nav_settings"
-                android:textColor="@color/graball_tab_text"
+                android:textColor="@color/zaptune_tab_text"
                 android:textSize="11.5sp" />
         </LinearLayout>
     </LinearLayout>

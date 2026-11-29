@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/graball_bg">
+    android:background="@color/zaptune_bg">
 
     <ScrollView
         android:id="@+id/contentScroll"
@@ -40,7 +40,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nav_downloads"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="26sp"
                         android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Saved in Downloads/GrabAll"
-                        android:textColor="@color/graball_subtext"
+                        android:textColor="@color/zaptune_subtext"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -63,7 +63,7 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:text="Clear Done"
-                    android:textColor="@color/graball_text"
+                    android:textColor="@color/zaptune_text"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -107,7 +107,7 @@
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
                         android:text="Active"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="12.5sp" />
 
                     <TextView
@@ -120,7 +120,7 @@
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
                         android:text="🎬 Video"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="12.5sp" />
 
                     <TextView
@@ -132,7 +132,7 @@
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
                         android:text="🎵 Audio"
-                        android:textColor="@color/graball_text"
+                        android:textColor="@color/zaptune_text"
                         android:textSize="12.5sp" />
                 </LinearLayout>
             </HorizontalScrollView>
@@ -154,7 +154,7 @@
                     android:layout_height="42dp"
                     android:alpha="0.7"
                     android:src="@drawable/ic_nav_downloads"
-                    android:tint="@color/graball_orange" />
+                    android:tint="@color/zaptune_orange" />
 
                 <TextView
                     android:id="@+id/downloadsEmptyTitle"
@@ -162,7 +162,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:text="No downloads yet"
-                    android:textColor="@color/graball_text"
+                    android:textColor="@color/zaptune_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -173,7 +173,7 @@
                     android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:text="Paste any video link on Grab or tap Download on a YouTube video to save it here."
-                    android:textColor="@color/graball_subtext"
+                    android:textColor="@color/zaptune_subtext"
                     android:textSize="12.5sp" />
             </LinearLayout>
 
