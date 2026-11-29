@@ -33,7 +33,7 @@ object DownloadProgressBus {
         val item: String? = null,
         /**
          * Latest published file for this row, relative to
-         * Downloads/GrabAll ("video.mp4", "My Playlist/01 - Song.mp3").
+         * Downloads/ZapTune ("video.mp4", "My Playlist/01 - Song.mp3").
          * Set on COMPLETE; the Downloads screen's Open button uses it.
          */
         val output: String? = null,

@@ -414,7 +414,7 @@ object PlaylistPickerDialog {
             subtitleView.text = if (selectMode) {
                 "$metaParts · Tap items to choose"
             } else {
-                "$metaParts · Saved in Downloads/GrabAll/YouTube"
+                "$metaParts · Saved in Downloads/ZapTune/YouTube"
             }
 
             if (selectMode) {

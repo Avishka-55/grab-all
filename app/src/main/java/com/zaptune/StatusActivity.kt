@@ -53,7 +53,7 @@ import java.util.concurrent.Executors
  *   (zero UI-thread disk/video decoding -> zero scroll lag!)
  * - Tap any image to enlarge full-screen; tap any video to play in-app via
  *   Media3 ExoPlayer with audio & seek bar (no download needed first)
- * - 1-tap Save to Downloads/GrabAll and Share right from grid or full-screen preview
+ * - 1-tap Save to Downloads/ZapTune and Share right from grid or full-screen preview
  * - Supports Android 5-10 direct scan & Android 11+ persisted SAF tree URIs
  */
 class StatusActivity : AppCompatActivity() {
@@ -697,7 +697,7 @@ class StatusActivity : AppCompatActivity() {
     @Suppress("DEPRECATION")
     private fun downloadsZapTuneDir(): File = File(
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-        "GrabAll"
+        "ZapTune"
     )
 
     // ---- Smooth Zero-Lag RecyclerView Adapter ----
@@ -788,7 +788,7 @@ class StatusActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val SAF_PREFS = "graball_status_saf"
+        private const val SAF_PREFS = "zaptune_status_saf"
         private const val KEY_TREE_URIS = "tree_uris"
         private const val STATUS_SUBFOLDER = "WhatsApp Status"
     }

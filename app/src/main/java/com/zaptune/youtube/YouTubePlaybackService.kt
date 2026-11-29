@@ -2260,7 +2260,7 @@ class YouTubePlaybackService : MediaSessionService() {
 
     companion object {
         private const val TAG = "YouTubePlaybackService"
-        private const val CHANNEL_ID = "graball_yt_player"
+        private const val CHANNEL_ID = "zaptune_yt_player"
         private const val YT_NOTIFICATION_ID = 3
         private const val MAX_MEDIA_CACHE_BYTES = 40L * 1024L * 1024L
         private const val PRELOAD_TTL_MS = 15L * 60L * 1000L

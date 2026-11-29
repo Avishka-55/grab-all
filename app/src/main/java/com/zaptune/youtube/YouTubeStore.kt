@@ -15,7 +15,7 @@ import java.io.File
  */
 object YouTubeStore {
 
-    private const val PREFS = "graball_yt_prefs"
+    private const val PREFS = "zaptune_yt_prefs"
     private const val KEY_SPONSORBLOCK = "sponsorblock_enabled"
     private const val KEY_BG_AUDIO_SCREEN_OFF = "bg_audio_screen_off"
     private const val KEY_AUDIO_PREBUFFER = "audio_prebuffer_enabled"

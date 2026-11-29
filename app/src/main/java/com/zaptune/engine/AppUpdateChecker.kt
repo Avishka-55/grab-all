@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit
  */
 object AppUpdateChecker {
 
-    private const val PREFS = "graball_app_update"
+    private const val PREFS = "zaptune_app_update"
     private const val KEY_LAST_CHECK = "last_check_ms"
     private const val KEY_NOTIFY_ENABLED = "notify_enabled"
     private const val KEY_LAST_NOTIFIED_VER = "last_notified_version"
@@ -41,7 +41,7 @@ object AppUpdateChecker {
     private const val KEY_CACHED_NOTES = "cached_notes"
 
     private const val CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L // 24 hours
-    private const val CHANNEL_ID = "graball_app_updates"
+    private const val CHANNEL_ID = "zaptune_app_updates"
     private const val NOTIFICATION_ID = 9401
 
     private const val REPO = "Avishka-55/zaptune"

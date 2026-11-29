@@ -30,7 +30,7 @@ import java.util.zip.ZipFile
 object YtDlpUpdater {
 
     private const val TAG = "YtDlpUpdater"
-    private const val PREFS = "graball_ytdlp_updater"
+    private const val PREFS = "zaptune_ytdlp_updater"
     private const val KEY_CHANNEL = "channel"
     private const val KEY_INSTALLED_VER = "installed_version"
     private const val KEY_AUTO_UPDATE = "auto_update_wifi"

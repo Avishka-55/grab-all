@@ -443,8 +443,8 @@ class MainActivity : AppCompatActivity() {
         const val TAB_MUSIC = 1
         const val TAB_DOWNLOADS = 2
         const val TAB_SETTINGS = 3
-        const val EXTRA_TAB = "graball_tab"
-        const val EXTRA_OPEN_UPDATE = "graball_open_update"
+        const val EXTRA_TAB = "zaptune_tab"
+        const val EXTRA_OPEN_UPDATE = "zaptune_open_update"
         private const val STATE_ACTIVE_TAB = "state_active_tab"
 
         fun createTabIntent(context: Context, tabIndex: Int): Intent {

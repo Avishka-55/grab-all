@@ -11,8 +11,8 @@ android {
         applicationId 'com.zaptune'
         minSdk 21
         targetSdk 34
-        versionCode 111
-        versionName '1.6.0'
+        versionCode 112
+        versionName '1.6.1'
     }
 
     // Release signing activates only when keystore properties are supplied

@@ -16,7 +16,7 @@ import java.io.FileInputStream
  * public Downloads folder, so the user can find it in their Files app.
  *
  * API 29+ (scoped storage, including his Android 10 device): inserts into
- * MediaStore.Downloads with RELATIVE_PATH Download/GrabAll, using the
+ * MediaStore.Downloads with RELATIVE_PATH Download/ZapTune, using the
  * IS_PENDING dance so the file only appears once fully written. Below
  * API 29, falls back to a plain copy into the public Downloads dir
  * (WRITE_EXTERNAL_STORAGE is already declared with maxSdk 28).
@@ -31,8 +31,8 @@ object MediaStorePublisher {
     private const val TAG = "MediaStorePublisher"
 
     /**
-     * Copy [stagedFile] to Downloads/GrabAll, or to
-     * Downloads/GrabAll/[subfolder] when one is given (playlist
+     * Copy [stagedFile] to Downloads/ZapTune, or to
+     * Downloads/ZapTune/[subfolder] when one is given (playlist
      * downloads land in a folder named after the playlist). Returns
      * its Uri, or null.
      */
@@ -54,7 +54,7 @@ object MediaStorePublisher {
         }
     }
 
-    /** Publish a SAF content:// document URI (e.g. WhatsApp Status on Android 11+) into Downloads/GrabAll. */
+    /** Publish a SAF content:// document URI (e.g. WhatsApp Status on Android 11+) into Downloads/ZapTune. */
     fun publishUri(
         context: Context,
         sourceUri: Uri,
@@ -83,7 +83,7 @@ object MediaStorePublisher {
         subfolder: String?
     ): Uri? {
         val resolver = context.contentResolver
-        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/GrabAll" +
+        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/ZapTune" +
             (subfolder?.let { "/" + sanitizeSubfolder(it) } ?: "")
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, displayName)
@@ -113,7 +113,7 @@ object MediaStorePublisher {
     ): Uri? {
         var dir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "GrabAll"
+            "ZapTune"
         )
         if (!subfolder.isNullOrBlank()) {
             val cleanRel = sanitizeSubfolder(subfolder)
@@ -132,7 +132,7 @@ object MediaStorePublisher {
     /**
      * Sanitize a single folder segment or a nested relative path (e.g.
      * "YouTube/My Playlist" or "YouTube/Audio") so it can never escape
-     * Downloads/GrabAll via "..", backslashes, or illegal filename chars.
+     * Downloads/ZapTune via "..", backslashes, or illegal filename chars.
      */
     fun sanitizeSubfolder(path: String): String {
         val segments = path.replace('\\', '/')
@@ -177,7 +177,7 @@ object MediaStorePublisher {
     }
 
     /**
-     * Option 2B folder layout under Downloads/GrabAll/ (created on-demand):
+     * Option 2B folder layout under Downloads/ZapTune/ (created on-demand):
      * - YouTube single audio  -> YouTube/Audio
      * - YouTube single video  -> YouTube/Video
      * - YouTube playlist      -> YouTube/<Playlist Title>
