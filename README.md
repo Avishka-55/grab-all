@@ -31,7 +31,7 @@
 <table>
   <tr>
     <td align="center" width="20%">
-      <img src="screenshots/01-home-grab.jpg" width="190" alt="Home & Quick Grab Sites" /><br/>
+      <img src="screenshots/01-home.jpg" width="190" alt="Home & Quick Grab Sites" /><br/>
       <sub><b>Quick Grab & Sites</b></sub>
     </td>
     <td align="center" width="20%">
