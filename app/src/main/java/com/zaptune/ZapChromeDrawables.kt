@@ -5,15 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.ColorFilter
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -355,22 +352,15 @@ object ZapChromeDrawables {
     }
 
     /**
-     * Two-layer responsive Solar Saturn backdrop:
-     * 1. Upper Saturn + Milky Way + Moon slice scaled down (~0.82x) so Saturn
-     *    looks slightly smaller/farther away and stays cleanly below the 92dp
-     *    header + tabs on all aspect ratios, with softly reduced right-side glare.
-     * 2. Full continuous rocky mountain horizon (y=69%..90.5%) brightened slightly
-     *    and anchored flush to the bottom edge right above the bottom nav bar,
-     *    eliminating both bottom clipping and empty black space underneath.
+     * Minimalist Option 1 — Ambient Mesh Spotlight backdrop:
+     * Deep ZapTune matte dark base (#10101A -> #0E0E16) with silky, low-opacity
+     * ambient aurora gradients: warm tangerine (#FF7A18) softly illuminating the
+     * search bar area, plus subtle magenta-pink (#FF3D77) and midnight-indigo
+     * atmospheric corner blooms that scale cleanly on every phone aspect ratio.
      */
-    class CosmosBackdropDrawable(context: Context) : Drawable() {
+    class AmbientMeshBackdropDrawable : Drawable() {
 
-        private val cosmosBmp: Bitmap? = run {
-            val opts = BitmapFactory.Options().apply { inScaled = false }
-            BitmapFactory.decodeResource(context.resources, R.drawable.bg_grab_cosmos, opts)
-        }
-
-        var topAnchorPx: Float = 0f
+        var focusYPx: Float = -1f
             set(value) {
                 if (field != value) {
                     field = value
@@ -378,34 +368,9 @@ object ZapChromeDrawables {
                 }
             }
 
-        private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF05070D.toInt() }
-        private val saturnPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            colorFilter = ColorMatrixColorFilter(
-                ColorMatrix(
-                    floatArrayOf(
-                        0.90f, 0f, 0f, 0f, 0f,
-                        0f, 0.90f, 0f, 0f, 0f,
-                        0f, 0f, 0.92f, 0f, 0f,
-                        0f, 0f, 0f, 1f, 0f
-                    )
-                )
-            )
-        }
-        private val mountainPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            colorFilter = ColorMatrixColorFilter(
-                ColorMatrix(
-                    floatArrayOf(
-                        1.28f, 0f, 0f, 0f, 5f,
-                        0f, 1.22f, 0f, 0f, 4f,
-                        0f, 0f, 1.12f, 0f, 3f,
-                        0f, 0f, 0f, 1f, 0f
-                    )
-                )
-            )
-        }
-        private val fadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val srcRect = Rect()
-        private val dstRect = RectF()
+        private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val orbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val matrix = Matrix()
 
         override fun draw(canvas: Canvas) {
             val b = bounds
@@ -413,96 +378,77 @@ object ZapChromeDrawables {
             val h = b.height().toFloat()
             if (w <= 0f || h <= 0f) return
 
-            // Deep space base
-            canvas.drawRect(b, bgPaint)
-
-            val bmp = cosmosBmp ?: return
-            if (bmp.isRecycled) return
-            val bw = bmp.width
-            val bh = bmp.height
-
-            // 1. Upper Saturn + Milky Way + Moon layer (scaled down ~0.82x = bit smaller/farther)
-            val satSrcTop = (bh * 0.14f).toInt()
-            val satSrcBot = (bh * 0.49f).toInt()
-            srcRect.set(0, satSrcTop, bw, satSrcBot)
-
-            val satScale = (w * 0.82f) / bw.toFloat()
-            val satDstW = bw * satScale
-            val satDstH = (satSrcBot - satSrcTop) * satScale
-            val satLeft = (w - satDstW) * 0.56f
-            val satTop = (if (topAnchorPx > 0f) topAnchorPx else h * 0.22f) - satDstH * 0.04f
-            dstRect.set(satLeft, satTop, satLeft + satDstW, satTop + satDstH)
-            canvas.drawBitmap(bmp, srcRect, dstRect, saturnPaint)
-
-            // Soften Saturn's right-side highlight glare slightly
-            val rightGlareX = dstRect.left + dstRect.width() * 0.78f
-            val rightGlareY = dstRect.top + dstRect.height() * 0.45f
-            val rightGlareR = dstRect.width() * 0.34f
-            fadePaint.shader = RadialGradient(
-                rightGlareX, rightGlareY, rightGlareR,
-                intArrayOf(0x4A05070D, 0x2205070D, 0x0005070D),
+            // 1. Deep ZapTune dark vertical base
+            basePaint.shader = LinearGradient(
+                0f, 0f, 0f, h,
+                intArrayOf(0xFF12121E.toInt(), 0xFF10101A.toInt(), 0xFF0D0D15.toInt()),
                 floatArrayOf(0f, 0.55f, 1f),
                 Shader.TileMode.CLAMP
             )
-            canvas.drawCircle(rightGlareX, rightGlareY, rightGlareR, fadePaint)
+            canvas.drawRect(b, basePaint)
 
-            // Feather Saturn slice edges invisibly into #05070D sky
-            val featherX = satDstW * 0.14f
-            val featherY = satDstH * 0.18f
-            // Left feather
-            fadePaint.shader = LinearGradient(
-                dstRect.left, 0f, dstRect.left + featherX, 0f,
-                0xFF05070D.toInt(), 0x0005070D, Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(dstRect.left - 2f, dstRect.top - 2f, dstRect.left + featherX, dstRect.bottom + 2f, fadePaint)
-            // Right feather
-            fadePaint.shader = LinearGradient(
-                dstRect.right - featherX, 0f, dstRect.right, 0f,
-                0x0005070D, 0xFF05070D.toInt(), Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(dstRect.right - featherX, dstRect.top - 2f, dstRect.right + 2f, dstRect.bottom + 2f, fadePaint)
-            // Top feather
-            fadePaint.shader = LinearGradient(
-                0f, dstRect.top, 0f, dstRect.top + featherY,
-                0xFF05070D.toInt(), 0x0005070D, Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(dstRect.left - 2f, dstRect.top - 2f, dstRect.right + 2f, dstRect.top + featherY, fadePaint)
-            // Bottom feather
-            fadePaint.shader = LinearGradient(
-                0f, dstRect.bottom - featherY, 0f, dstRect.bottom,
-                0x0005070D, 0xFF05070D.toInt(), Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(dstRect.left - 2f, dstRect.bottom - featherY, dstRect.right + 2f, dstRect.bottom + 2f, fadePaint)
+            val focusY = if (focusYPx > 0f) focusYPx else h * 0.44f
 
-            // 2. Full continuous rocky mountain horizon (y=69%..90.5%) flush at bottom edge
-            val mtnSrcTop = (bh * 0.69f).toInt()
-            val mtnSrcBot = (bh * 0.905f).toInt()
-            srcRect.set(0, mtnSrcTop, bw, mtnSrcBot)
+            fun drawAura(cx: Float, cy: Float, rx: Float, ry: Float, colors: IntArray, stops: FloatArray) {
+                val grad = RadialGradient(0f, 0f, 1f, colors, stops, Shader.TileMode.CLAMP)
+                matrix.reset()
+                matrix.setScale(rx, ry)
+                matrix.postTranslate(cx, cy)
+                grad.setLocalMatrix(matrix)
+                orbPaint.shader = grad
+                canvas.drawRect(cx - rx, cy - ry, cx + rx, cy + ry, orbPaint)
+            }
 
-            val mtnNaturalH = (mtnSrcBot - mtnSrcTop) * (w / bw.toFloat())
-            val mtnDstH = mtnNaturalH.coerceAtMost(h * 0.255f)
-            val mtnTop = h - mtnDstH
-            dstRect.set(0f, mtnTop, w, h)
-            canvas.drawBitmap(bmp, srcRect, dstRect, mountainPaint)
-
-            // Smooth top feather blending mountain sky into #05070D space
-            val mtnFadeH = mtnDstH * 0.26f
-            fadePaint.shader = LinearGradient(
-                0f, mtnTop, 0f, mtnTop + mtnFadeH,
-                0xFF05070D.toInt(), 0x0005070D, Shader.TileMode.CLAMP
+            // 2. Subtle cool indigo-violet upper-left atmospheric wash
+            drawAura(
+                cx = w * 0.16f,
+                cy = h * 0.22f,
+                rx = w * 0.72f,
+                ry = h * 0.30f,
+                colors = intArrayOf(0x1E5E48FF, 0x0A3C2E99, 0x0012121C),
+                stops = floatArrayOf(0f, 0.52f, 1f)
             )
-            canvas.drawRect(0f, mtnTop - 2f, w, mtnTop + mtnFadeH, fadePaint)
+
+            // 3. Primary warm orange ambient spotlight gently behind the search bar
+            drawAura(
+                cx = w * 0.50f,
+                cy = focusY,
+                rx = w * 0.78f,
+                ry = h * 0.26f,
+                colors = intArrayOf(0x28FF7A18, 0x12FF6820, 0x04FF7A18, 0x00FF7A18),
+                stops = floatArrayOf(0f, 0.42f, 0.74f, 1f)
+            )
+
+            // 4. Soft ZapTune magenta-pink aurora drifting near upper-right
+            drawAura(
+                cx = w * 0.88f,
+                cy = focusY - h * 0.14f,
+                rx = w * 0.62f,
+                ry = h * 0.25f,
+                colors = intArrayOf(0x1DFF3D77, 0x0AFF3D77, 0x00FF3D77),
+                stops = floatArrayOf(0f, 0.50f, 1f)
+            )
+
+            // 5. Whisper-soft warm magenta-orange bottom corner mist behind Quick Sites
+            drawAura(
+                cx = w * 0.22f,
+                cy = h * 0.88f,
+                rx = w * 0.68f,
+                ry = h * 0.26f,
+                colors = intArrayOf(0x18FF3D77, 0x09FF7A18, 0x0012121C),
+                stops = floatArrayOf(0f, 0.55f, 1f)
+            )
         }
 
         override fun setAlpha(alpha: Int) {
-            saturnPaint.alpha = alpha
-            mountainPaint.alpha = alpha
+            basePaint.alpha = alpha
+            orbPaint.alpha = alpha
             invalidateSelf()
         }
 
         override fun setColorFilter(colorFilter: ColorFilter?) {
-            saturnPaint.colorFilter = colorFilter
-            mountainPaint.colorFilter = colorFilter
+            basePaint.colorFilter = colorFilter
+            orbPaint.colorFilter = colorFilter
             invalidateSelf()
         }
 

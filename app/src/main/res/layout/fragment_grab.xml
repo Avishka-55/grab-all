@@ -56,15 +56,6 @@
                 android:textColor="@color/zaptune_text"
                 android:textSize="27sp"
                 android:textStyle="bold|italic" />
-
-            <ImageView
-                android:id="@+id/headerDownloadsBtn"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/nav_downloads"
-                android:padding="7dp"
-                android:src="@drawable/ic_header_download_tray" />
         </LinearLayout>
     </FrameLayout>
 
@@ -153,14 +144,14 @@
             android:paddingEnd="18dp"
             android:paddingBottom="10dp">
 
-            <!-- Open space framing smaller Saturn & moon cleanly above the Search bar -->
+            <!-- Clean minimalist breathing space above the Search bar -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.98"
-                android:minHeight="54dp" />
+                android:layout_weight="0.82"
+                android:minHeight="36dp" />
 
-            <!-- Bigger, Eye-Catching Smoked-Glass Pill Search Bar -->
+            <!-- Sleek Smoked-Glass Pill Search Bar with Circular Arrow Action Button -->
             <FrameLayout
                 android:id="@+id/searchGlowWrap"
                 android:layout_width="match_parent"
@@ -171,27 +162,27 @@
                 <LinearLayout
                     android:id="@+id/linkRow"
                     android:layout_width="match_parent"
-                    android:layout_height="62dp"
+                    android:layout_height="54dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="8dp"
-                    android:paddingBottom="6dp">
+                    android:paddingStart="18dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="5dp">
 
                     <ImageView
                         android:id="@+id/searchLeadingIcon"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_search_glass" />
 
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="22dp"
-                        android:layout_marginStart="12dp"
-                        android:layout_marginEnd="12dp"
-                        android:background="#3AFFFFFF" />
+                        android:layout_height="19dp"
+                        android:layout_marginStart="11dp"
+                        android:layout_marginEnd="11dp"
+                        android:background="#36FFFFFF" />
 
                     <EditText
                         android:id="@+id/linkInput"
@@ -208,36 +199,30 @@
                         android:paddingEnd="4dp"
                         android:singleLine="true"
                         android:textColor="@color/zaptune_text"
-                        android:textColorHint="#C6CEDB"
-                        android:textSize="15sp" />
+                        android:textColorHint="#B8C2D2"
+                        android:textSize="14.5sp" />
 
                     <TextView
                         android:id="@+id/clearLinkButton"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
                         android:layout_marginEnd="4dp"
                         android:gravity="center"
                         android:text="✕"
                         android:textColor="@color/zaptune_subtext"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
 
-                    <Button
+                    <ImageButton
                         android:id="@+id/grabButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="46dp"
-                        android:background="@drawable/btn_grab_pill"
-                        android:letterSpacing="0.06"
-                        android:minWidth="92dp"
-                        android:minHeight="0dp"
-                        android:paddingStart="22dp"
-                        android:paddingEnd="22dp"
-                        android:stateListAnimator="@null"
-                        android:text="@string/grab_upper"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/btn_arrow_circle"
+                        android:contentDescription="@string/grab"
+                        android:padding="10dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_arrow_right" />
                 </LinearLayout>
             </FrameLayout>
 

@@ -19,7 +19,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -97,18 +96,23 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
         val ctx = requireContext()
         val density = resources.displayMetrics.density
 
-        // Dual-layer responsive cosmos: slightly smaller/farther Saturn pinned cleanly below
-        // the top category tabs, plus brighter full rocky mountains flush above the bottom nav.
+        // Minimalist Option 1 ambient mesh spotlight synced smoothly to the search pill center
         val backdrop = view.findViewById<View>(R.id.grabCosmosBackdrop)
-        val topTabsRow = view.findViewById<View>(R.id.topTabsRow)
-        val cosmosDrawable = ZapChromeDrawables.CosmosBackdropDrawable(ctx)
-        backdrop.background = cosmosDrawable
-        topTabsRow.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ ->
-            cosmosDrawable.topAnchorPx = bottom.toFloat()
+        val searchGlowWrap = view.findViewById<FrameLayout>(R.id.searchGlowWrap)
+        val meshDrawable = ZapChromeDrawables.AmbientMeshBackdropDrawable()
+        backdrop.background = meshDrawable
+        fun syncSpotlight() {
+            if (backdrop.height <= 0 || searchGlowWrap.height <= 0) return
+            val rootLoc = IntArray(2)
+            val searchLoc = IntArray(2)
+            backdrop.getLocationInWindow(rootLoc)
+            searchGlowWrap.getLocationInWindow(searchLoc)
+            meshDrawable.focusYPx = (searchLoc[1] - rootLoc[1]) + searchGlowWrap.height * 0.5f
         }
-        topTabsRow.post { cosmosDrawable.topAnchorPx = topTabsRow.bottom.toFloat() }
+        searchGlowWrap.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> syncSpotlight() }
+        searchGlowWrap.post { syncSpotlight() }
 
-        // Top nav bar matching reference obsidian glass + orange bottom-right & center glow
+        // Top nav bar: Option A midnight-indigo with flush 32dp curved bottom & subtle glow
         view.findViewById<FrameLayout>(R.id.header).background =
             ZapChromeDrawables.TopBarGlowDrawable(density)
         ZapChromeDrawables.getTightBrandLogo(ctx)?.let { tightLogo ->
@@ -122,12 +126,9 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
             setSpan(SuperscriptSpan(), 7, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(RelativeSizeSpan(0.54f), 7, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        view.findViewById<ImageView>(R.id.headerDownloadsBtn).setOnClickListener {
-            (activity as? MainActivity)?.selectBottomTab(MainActivity.TAB_DOWNLOADS, animate = true)
-        }
 
-        // Smoked-glass search capsule with silver-white rim + top/bottom orange flares
-        view.findViewById<FrameLayout>(R.id.searchGlowWrap).background =
+        // Smoked-glass search capsule with subtle silver-white rim + softened orange flares
+        searchGlowWrap.background =
             ZapChromeDrawables.SearchPillGlowDrawable(density, glowInsetYDp = 12f)
 
         linkInput = view.findViewById(R.id.linkInput)
@@ -287,7 +288,7 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
             }
         }
 
-        view.findViewById<Button>(R.id.grabButton).setOnClickListener {
+        view.findViewById<View>(R.id.grabButton).setOnClickListener {
             handleSmartGrabOrSearch()
         }
         linkInput.setOnEditorActionListener { _, actionId, _ ->
