@@ -96,7 +96,7 @@ object ZapChromeDrawables {
         }
         private val bottomRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 1.8f * density
+            strokeWidth = 1.35f * density
             strokeCap = Paint.Cap.ROUND
         }
 
@@ -156,38 +156,38 @@ object ZapChromeDrawables {
             )
             canvas.drawCircle(rect.left + dp(4f), rect.bottom - dp(2f), blRadius, glowPaint)
 
-            // Wide bottom-center orange light wash
+            // Subtle bottom-center orange light wash (softened)
             val cx = rect.centerX()
             val centerGrad = RadialGradient(
                 0f, 0f, 1f,
-                intArrayOf(0xC4FF9E44.toInt(), 0x62FF7A18.toInt(), 0x1CFF7A18.toInt(), 0x00FF7A18),
-                floatArrayOf(0f, 0.36f, 0.72f, 1f),
+                intArrayOf(0x66FF9638, 0x30FF7A18, 0x0EFF7A18, 0x00FF7A18),
+                floatArrayOf(0f, 0.38f, 0.72f, 1f),
                 Shader.TileMode.CLAMP
             )
             matrix.reset()
-            matrix.setScale(w * 0.36f, dp(18f))
+            matrix.setScale(w * 0.32f, dp(14f))
             matrix.postTranslate(cx, rect.bottom)
             centerGrad.setLocalMatrix(matrix)
             glowPaint.shader = centerGrad
-            canvas.drawRect(rect.left, rect.bottom - dp(24f), rect.right, rect.bottom, glowPaint)
+            canvas.drawRect(rect.left, rect.bottom - dp(18f), rect.right, rect.bottom, glowPaint)
 
-            // White-hot pinpoint specular core at bottom-center
+            // Softened center specular glint at bottom-center
             val coreGrad = RadialGradient(
                 0f, 0f, 1f,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xD8FFB86C.toInt(), 0x00FF7A18),
+                intArrayOf(0xB8FFD8B0.toInt(), 0x62FF9A44, 0x00FF7A18),
                 floatArrayOf(0f, 0.44f, 1f),
                 Shader.TileMode.CLAMP
             )
             matrix.reset()
-            matrix.setScale(dp(56f), dp(3.6f))
-            matrix.postTranslate(cx, rect.bottom - dp(0.8f))
+            matrix.setScale(dp(44f), dp(2.6f))
+            matrix.postTranslate(cx, rect.bottom - dp(0.7f))
             coreGrad.setLocalMatrix(matrix)
             glowPaint.shader = coreGrad
-            canvas.drawRect(cx - dp(60f), rect.bottom - dp(6f), cx + dp(60f), rect.bottom, glowPaint)
+            canvas.drawRect(cx - dp(48f), rect.bottom - dp(5f), cx + dp(48f), rect.bottom, glowPaint)
 
             canvas.restoreToCount(save)
 
-            // 3. Glowing orange bottom rim ONLY along bottom-left curve -> bottom -> bottom-right curve (no top border!)
+            // 3. Soft glowing orange bottom rim ONLY along bottom-left curve -> bottom -> bottom-right curve
             val halfStroke = bottomRimPaint.strokeWidth * 0.5f
             val r = (bottomRadius - halfStroke).coerceAtLeast(1f)
             strokeRect.set(
@@ -214,13 +214,13 @@ object ZapChromeDrawables {
             bottomRimPaint.shader = LinearGradient(
                 strokeRect.left, strokeRect.bottom, strokeRect.right, strokeRect.bottom,
                 intArrayOf(
-                    0x66FF7A18,
-                    0xAAFF7A18.toInt(),
-                    0xFFFFB266.toInt(),
-                    0xFFFFFFFF.toInt(),
-                    0xFFFFB266.toInt(),
-                    0xE0FF7A18.toInt(),
-                    0xFFFF8C1A.toInt()
+                    0x44FF7A18,
+                    0x72FF7A18,
+                    0xB0FFA654.toInt(),
+                    0xD4FFE0BE.toInt(),
+                    0xB0FFA654.toInt(),
+                    0x96FF7A18.toInt(),
+                    0xC4FF8C1A.toInt()
                 ),
                 floatArrayOf(0f, 0.18f, 0.42f, 0.50f, 0.58f, 0.82f, 1f),
                 Shader.TileMode.CLAMP
@@ -259,11 +259,11 @@ object ZapChromeDrawables {
         private val auraPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 1.3f * density
+            strokeWidth = 1.2f * density
         }
         private val warmRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 1.75f * density
+            strokeWidth = 1.3f * density
         }
 
         private fun dp(v: Float) = v * density
@@ -303,8 +303,8 @@ object ZapChromeDrawables {
                 auraPaint.shader = grad
                 canvas.drawRect(cx - rx, cy - ry, cx + rx, cy + ry, auraPaint)
             }
-            drawFlare(pillRect.top, pillRect.width() * 0.34f, dp(13f), 0x90)
-            drawFlare(pillRect.bottom, pillRect.width() * 0.38f, dp(14f), 0xA0)
+            drawFlare(pillRect.top, pillRect.width() * 0.28f, dp(10f), 0x44)
+            drawFlare(pillRect.bottom, pillRect.width() * 0.30f, dp(11f), 0x4E)
 
             // 2. Dark smoked translucent glass fill with subtle top inner sheen
             fillPaint.shader = LinearGradient(
@@ -316,22 +316,22 @@ object ZapChromeDrawables {
             canvas.drawRoundRect(pillRect, radius, radius, fillPaint)
 
             // 3. Crisp translucent silver-white glass outline
-            rimPaint.color = 0x7AE6ECF8
+            rimPaint.color = 0x5CE6ECF8
             canvas.drawRoundRect(pillRect, radius, radius, rimPaint)
 
-            // 4. Centered warm amber-white specular highlight along top & bottom rims
+            // 4. Subtle warm amber specular highlight along top & bottom middle edges
             warmRimPaint.shader = LinearGradient(
                 pillRect.left, pillRect.top, pillRect.right, pillRect.top,
                 intArrayOf(
                     0x00FF7A18,
-                    0x22FF7A18,
-                    0xCCFF9D42.toInt(),
-                    0xFFFFEED4.toInt(),
-                    0xCCFF9D42.toInt(),
-                    0x22FF7A18,
+                    0x10FF7A18,
+                    0x62FF983C,
+                    0x94FFE0BA.toInt(),
+                    0x62FF983C,
+                    0x10FF7A18,
                     0x00FF7A18
                 ),
-                floatArrayOf(0f, 0.18f, 0.40f, 0.50f, 0.60f, 0.82f, 1f),
+                floatArrayOf(0f, 0.22f, 0.42f, 0.50f, 0.58f, 0.78f, 1f),
                 Shader.TileMode.CLAMP
             )
             canvas.drawRoundRect(pillRect, radius, radius, warmRimPaint)

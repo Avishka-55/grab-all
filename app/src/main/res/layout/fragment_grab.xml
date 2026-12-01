@@ -391,8 +391,8 @@
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.30"
-                android:minHeight="10dp" />
+                android:layout_weight="0.48"
+                android:minHeight="16dp" />
 
             <!-- Centered Quick Sites Section Header with fading side hairlines -->
             <LinearLayout
@@ -528,12 +528,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Space below Quick Sites so the full golden mountain ridge & slopes show cleanly above bottom nav -->
+            <!-- Space below Quick Sites so Quick Sites sit slightly lower while mountains remain visible above bottom nav -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.72"
-                android:minHeight="48dp" />
+                android:layout_weight="0.46"
+                android:minHeight="26dp" />
         </LinearLayout>
     </ScrollView>
 
