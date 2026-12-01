@@ -117,11 +117,12 @@ object ZapChromeDrawables {
             clipPath.reset()
             clipPath.addRoundRect(rect, radii, Path.Direction.CW)
 
-            // 1. Deep obsidian body flush to top & side edges
+            // 1. Elevated Midnight Indigo body (Option A, matching ZapTune zaptune_card #1E1E2E)
+            //    clearly distinct from the pitch-black #05070D cosmos sky below
             fillPaint.shader = LinearGradient(
                 rect.left, rect.top, rect.left, rect.bottom,
-                intArrayOf(0xFF0A0D16.toInt(), 0xFF0B0E17.toInt(), 0xFF10121C.toInt()),
-                floatArrayOf(0f, 0.58f, 1f),
+                intArrayOf(0xFF232338.toInt(), 0xFF1D1D2F.toInt(), 0xFF171726.toInt()),
+                floatArrayOf(0f, 0.55f, 1f),
                 Shader.TileMode.CLAMP
             )
             canvas.drawPath(clipPath, fillPaint)
@@ -130,12 +131,12 @@ object ZapChromeDrawables {
             val save = canvas.save()
             canvas.clipPath(clipPath)
 
-            // Bottom-right corner orange bloom (signature glow in reference)
-            val brRadius = (h * 0.96f).coerceAtLeast(dp(64f))
+            // Bottom-right corner orange bloom (refined intensity over midnight indigo)
+            val brRadius = (h * 0.92f).coerceAtLeast(dp(58f))
             glowPaint.shader = RadialGradient(
                 rect.right - dp(2f), rect.bottom - dp(2f),
                 brRadius,
-                intArrayOf(0xE0FF7A18.toInt(), 0x6EFF6810.toInt(), 0x1EFF5510.toInt(), 0x00FF7A18),
+                intArrayOf(0xC8FF7A18.toInt(), 0x58FF6810.toInt(), 0x16FF5510.toInt(), 0x00FF7A18),
                 floatArrayOf(0f, 0.34f, 0.68f, 1f),
                 Shader.TileMode.CLAMP
             )

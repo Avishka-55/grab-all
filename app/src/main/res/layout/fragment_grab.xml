@@ -6,25 +6,25 @@
     android:layout_height="match_parent"
     android:background="#05070D">
 
-    <!-- Exact Solar Saturn cosmic backdrop shifted to align cleanly below taller header -->
+    <!-- Exact Solar Saturn cosmic backdrop bottom-anchored via matrix so mountains sit flush above bottom nav -->
     <ImageView
         android:id="@+id/grabCosmosBackdrop"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="24dp"
         android:contentDescription="@null"
-        android:scaleType="centerCrop"
+        android:scaleType="matrix"
         android:src="@drawable/bg_grab_cosmos"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Flush Full-Bleed Top Nav Bar (square top, 32dp curved bottom like main + dark glow) -->
+    <!-- Flush Full-Bleed Option A Midnight Indigo Top Nav Bar (square top, 32dp curved bottom) -->
     <FrameLayout
         android:id="@+id/header"
         android:layout_width="0dp"
-        android:layout_height="86dp"
+        android:layout_height="82dp"
+        android:elevation="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -160,8 +160,8 @@
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1.15"
-                android:minHeight="135dp" />
+                android:layout_weight="1.05"
+                android:minHeight="62dp" />
 
             <!-- Bigger, Eye-Catching Smoked-Glass Pill Search Bar -->
             <FrameLayout
@@ -390,12 +390,12 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Flexible spacer pushing Quick Sites cleanly toward the bottom -->
+            <!-- Balanced gap between Search bar and Quick Sites -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.88"
-                android:minHeight="44dp" />
+                android:layout_weight="0.40"
+                android:minHeight="14dp" />
 
             <!-- Centered Quick Sites Section Header with fading side hairlines -->
             <LinearLayout
@@ -531,12 +531,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Small bottom breathing margin so Quick Sites sit lower over the golden mountain ridge -->
+            <!-- Space below Quick Sites so Quick Sites sit slightly higher and brighter golden mountains show flush above bottom nav -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.14"
-                android:minHeight="10dp" />
+                android:layout_weight="0.58"
+                android:minHeight="34dp" />
         </LinearLayout>
     </ScrollView>
 
