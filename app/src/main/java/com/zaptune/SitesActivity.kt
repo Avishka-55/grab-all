@@ -1,19 +1,20 @@
 package com.zaptune
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.widget.ArrayAdapter
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
 import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.zaptune.youtube.YouTubeActivity
 
 /**
- * Supported sites (v0.7.4). The ten famous ones, tappable — a tap
- * opens that site in the in-app browser, same as the quick-site
- * cards. Below them, the exact count: the bundled yt-dlp reports
- * 1,755 extractors (checked live with --list-extractors on
- * 2026.10.26), so the rest are "1,745 more".
+ * Supported sites hub: popular sites tappable to open directly inside ZapTune,
+ * plus concise Share-to-ZapTune and Open-&-Grab guidance cards and extractor count.
  */
 class SitesActivity : AppCompatActivity() {
 
@@ -39,10 +40,24 @@ class SitesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_sites)
+
+        findViewById<TextView>(R.id.sitesBack).setOnClickListener { finish() }
+
         val listView = findViewById<ListView>(R.id.sitesList)
-        listView.adapter = ArrayAdapter(
-            this, android.R.layout.simple_list_item_1, sites.map { it.first }
-        )
+        val inflater = LayoutInflater.from(this)
+        listView.adapter = object : BaseAdapter() {
+            override fun getCount(): Int = sites.size
+            override fun getItem(position: Int): Pair<String, String> = sites[position]
+            override fun getItemId(position: Int): Long = position.toLong()
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val row = convertView ?: inflater.inflate(R.layout.item_site_row, parent, false)
+                val (name, url) = sites[position]
+                row.findViewById<TextView>(R.id.siteRowName).text = name
+                val host = Uri.parse(url).host?.removePrefix("www.") ?: url
+                row.findViewById<TextView>(R.id.siteRowHost).text = host
+                return row
+            }
+        }
         listView.setOnItemClickListener { _, _, position, _ ->
             val (name, url) = sites[position]
             if (name == "YouTube") {

@@ -76,6 +76,80 @@ object WebViewCookieSync {
     @Volatile
     private var lastExportedHash: Int = 0
 
+    private data class SessionSnapshot(
+        val signedIn: Boolean,
+        val loginInfo: String,
+        val checkedAtMs: Long
+    )
+
+    private const val SESSION_CACHE_TTL_MS = 3_000L
+
+    @Volatile
+    private var sessionSnapshot: SessionSnapshot? = null
+
+    @Volatile
+    private var prewarmStarted = false
+
+    fun invalidateSessionCache() {
+        sessionSnapshot = null
+    }
+
+    /**
+     * Silently warms Chromium's WebView [CookieManager] + initial YouTube session
+     * snapshot on a background thread after Home renders its first frame, eliminating
+     * the 250-700ms main-thread cold-init stall when tapping YouTube / Music.
+     */
+    fun prewarmAsync(context: Context) {
+        if (prewarmStarted) return
+        prewarmStarted = true
+        val appCtx = context.applicationContext
+        Thread({
+            try {
+                readSessionSnapshot(appCtx, forceRefresh = true)
+            } catch (_: Exception) {
+            }
+        }, "yt-cookie-prewarm").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    fun isSignedInFast(context: Context): Boolean =
+        readSessionSnapshot(context, forceRefresh = false).signedIn
+
+    fun getAccountFingerprintFast(context: Context): String {
+        val snap = readSessionSnapshot(context, forceRefresh = false)
+        return "${snap.signedIn}:${snap.loginInfo}"
+    }
+
+    private fun readSessionSnapshot(context: Context, forceRefresh: Boolean): SessionSnapshot {
+        val now = System.currentTimeMillis()
+        if (!forceRefresh) {
+            sessionSnapshot?.let { cached ->
+                if (now - cached.checkedAtMs < SESSION_CACHE_TTL_MS) {
+                    return cached
+                }
+            }
+        }
+        val live = readLiveYouTubeCookies()
+        val loginInfo = live["LOGIN_INFO"].orEmpty()
+        var signedIn = loginInfo.length > MIN_LOGIN_INFO_LEN &&
+            SID_COOKIE_NAMES.any { !live[it].isNullOrEmpty() }
+        if (!signedIn) {
+            val fallback = buildYouTubeAuthHeaders(context) != null
+            if (fallback) {
+                signedIn = true
+            }
+        }
+        val snap = SessionSnapshot(
+            signedIn = signedIn,
+            loginInfo = if (signedIn) loginInfo else "",
+            checkedAtMs = System.currentTimeMillis()
+        )
+        sessionSnapshot = snap
+        return snap
+    }
+
     /**
      * OkHttp [CookieJar] backed directly by Android's [CookieManager] so
      * WebView login and OkHttp InnerTube requests share one live cookie store.
@@ -150,6 +224,7 @@ object WebViewCookieSync {
     }
 
     fun flushCookies() {
+        invalidateSessionCache()
         val manager = safeCookieManager() ?: return
         try {
             manager.flush()
@@ -324,6 +399,7 @@ object WebViewCookieSync {
      */
     fun clearExportedCookiesOnly(context: Context) {
         lastExportedHash = 0
+        invalidateSessionCache()
         com.zaptune.youtube.YouTubeInnerTube.resetAnonBotBlockHint()
         com.zaptune.youtube.YouTubeSessionConfig.invalidate()
         try {

@@ -4,156 +4,303 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/zaptune_bg">
+    android:background="#05070D">
 
-    <!-- Gradient header -->
-    <LinearLayout
+    <!-- Responsive dual-layer Saturn + full mountain horizon backdrop (CosmosBackdropDrawable) -->
+    <View
+        android:id="@+id/grabCosmosBackdrop"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Flush Full-Bleed Option A Midnight Indigo Top Nav Bar (exact 92dp main height, 32dp curved bottom) -->
+    <FrameLayout
         android:id="@+id/header"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@drawable/header_gradient"
-        android:orientation="vertical"
-        android:padding="24dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_height="92dp"
+        android:elevation="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="22dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="8dp">
+
+            <ImageView
+                android:id="@+id/headerBrandIcon"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter"
+                android:src="@mipmap/ic_launcher_foreground" />
+
+            <TextView
+                android:id="@+id/headerBrandText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="11dp"
+                android:layout_weight="1"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.02"
+                android:text="@string/app_name"
+                android:textColor="@color/zaptune_text"
+                android:textSize="27sp"
+                android:textStyle="bold|italic" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Top Category Tabs directly below the Top Nav Bar -->
+    <LinearLayout
+        android:id="@+id/topTabsRow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/tabSearch"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="@color/zaptune_text"
-            android:textSize="32sp"
+            android:layout_weight="1"
+            android:background="@drawable/tab_selected"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/tab_search"
+            android:textColor="#000000"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabYouTube"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/tab_youtube"
+            android:textColor="#EBFFFFFF"
+            android:textSize="14.5sp" />
+
+        <TextView
+            android:id="@+id/tabMusic"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/tab_music"
+            android:textColor="#EBFFFFFF"
+            android:textSize="14.5sp" />
+
+        <TextView
+            android:id="@+id/tabMore"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/tab_more"
+            android:textColor="#EBFFFFFF"
+            android:textSize="14.5sp" />
     </LinearLayout>
 
     <ScrollView
         android:id="@+id/contentScroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/topTabsRow">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="16dp">
+            android:paddingStart="18dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="10dp">
 
-            <!-- Top Category Tabs -->
-            <LinearLayout
+            <!-- Clean minimalist breathing space above the Search bar -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.82"
+                android:minHeight="36dp" />
+
+            <!-- Sleek Smoked-Glass Pill Search Bar with Circular Arrow Action Button -->
+            <FrameLayout
+                android:id="@+id/searchGlowWrap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp">
 
-                <TextView
-                    android:id="@+id/tabSearch"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/tab_selected"
-                    android:gravity="center"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
-                    android:text="@string/tab_search"
-                    android:textColor="#000000"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                <LinearLayout
+                    android:id="@+id/linkRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="18dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="5dp">
 
-                <TextView
-                    android:id="@+id/tabYouTube"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
-                    android:text="@string/tab_youtube"
-                    android:textColor="@color/zaptune_tab_text"
-                    android:textSize="15sp" />
+                    <ImageView
+                        android:id="@+id/searchLeadingIcon"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_search_glass" />
 
-                <TextView
-                    android:id="@+id/tabMusic"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
-                    android:text="@string/tab_music"
-                    android:textColor="@color/zaptune_tab_text"
-                    android:textSize="15sp" />
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="11dp"
+                        android:layout_marginEnd="11dp"
+                        android:background="#36FFFFFF" />
 
-                <TextView
-                    android:id="@+id/tabMore"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
-                    android:text="@string/tab_more"
-                    android:textColor="@color/zaptune_tab_text"
-                    android:textSize="15sp" />
-            </LinearLayout>
+                    <EditText
+                        android:id="@+id/linkInput"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:ellipsize="end"
+                        android:gravity="center_vertical"
+                        android:hint="@string/search_or_paste_hint"
+                        android:imeOptions="actionSearch"
+                        android:inputType="textUri"
+                        android:maxLines="1"
+                        android:paddingEnd="4dp"
+                        android:singleLine="true"
+                        android:textColor="@color/zaptune_text"
+                        android:textColorHint="#B8C2D2"
+                        android:textSize="14.5sp" />
 
-            <!-- Smart Search / Link Input Row -->
+                    <TextView
+                        android:id="@+id/clearLinkButton"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="4dp"
+                        android:gravity="center"
+                        android:text="✕"
+                        android:textColor="@color/zaptune_subtext"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <ImageButton
+                        android:id="@+id/grabButton"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/btn_arrow_circle"
+                        android:contentDescription="@string/grab"
+                        android:padding="10dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_arrow_right" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Inline Detected Link Options: clearly shows Play Now / Download when user pastes a link -->
             <LinearLayout
-                android:id="@+id/linkRow"
+                android:id="@+id/linkActionCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/input_bg"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="8dp">
+                android:layout_marginTop="4dp"
+                android:background="@drawable/link_action_card_bg"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp"
+                android:visibility="gone">
 
-                <EditText
-                    android:id="@+id/linkInput"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_weight="1"
-                    android:background="@null"
-                    android:ellipsize="end"
-                    android:hint="Search YouTube…"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:paddingEnd="4dp"
-                    android:singleLine="true"
-                    android:textColor="@color/zaptune_text"
-                    android:textColorHint="@color/zaptune_tab_text"
-                    android:textSize="13sp" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/clearLinkButton"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginEnd="6dp"
-                    android:gravity="center"
-                    android:text="✕"
-                    android:textColor="@color/zaptune_tab_text"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
+                    <TextView
+                        android:id="@+id/linkActionTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="YouTube link ready"
+                        android:textColor="@color/zaptune_orange"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/grabButton"
-                    android:layout_width="wrap_content"
+                    <TextView
+                        android:id="@+id/linkActionPreview"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:ellipsize="end"
+                        android:maxWidth="150dp"
+                        android:maxLines="1"
+                        android:textColor="@color/zaptune_subtext"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/btn_orange"
-                    android:text="@string/grab"
-                    android:textColor="@color/zaptune_text"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="9dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/linkPlayNowBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/yt_chip_bg"
+                        android:gravity="center"
+                        android:text="▶ Play Now"
+                        android:textColor="@color/zaptune_text"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/linkDownloadBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_grab_pill"
+                        android:gravity="center"
+                        android:text="⬇ Download"
+                        android:textColor="@color/zaptune_text"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Clipboard Auto-Detect Pill -->
@@ -161,8 +308,8 @@
                 android:id="@+id/clipboardBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/card_bg"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/link_action_card_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="12dp"
@@ -184,7 +331,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="📋 YouTube link detected"
+                        android:text="YouTube link detected"
                         android:textColor="@color/zaptune_orange"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -203,12 +350,12 @@
                 <TextView
                     android:id="@+id/clipboardActionBtn"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:background="@drawable/yt_chip_selected"
+                    android:layout_height="32dp"
+                    android:background="@drawable/btn_grab_pill"
                     android:gravity="center"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:text="Grab"
+                    android:text="Grab / Play"
                     android:textColor="#FFFFFF"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -225,318 +372,153 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Legacy Grab Panel -->
+            <!-- Balanced gap between Search bar and Quick Sites -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.48"
+                android:minHeight="16dp" />
+
+            <!-- Centered Quick Sites Section Header with fading side hairlines -->
             <LinearLayout
-                android:id="@+id/grabPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/divider_fade_left" />
+
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/grabType"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/grabCloseButton"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/yt_chip_bg"
-                        android:gravity="center"
-                        android:text="✕"
-                        android:textColor="@color/zaptune_subtext"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/optionsRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <Spinner
-                        android:id="@+id/qualitySpinner"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
-
-                    <CheckBox
-                        android:id="@+id/audioOnlyCheck"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/audio_only"
-                        android:textColor="@color/zaptune_text" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/playlistRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <Spinner
-                        android:id="@+id/playlistSpinner"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/grabQuickRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:id="@+id/grabWatchButton"
-                        android:layout_width="0dp"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/yt_chip_bg"
-                        android:gravity="center"
-                        android:text="▶ Watch Playlist"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/grabSecondButton"
-                        android:layout_width="0dp"
-                        android:layout_height="38dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/yt_chip_bg"
-                        android:gravity="center"
-                        android:text="☑ Select Items"
-                        android:textColor="@color/zaptune_orange"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/downloadButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:background="@drawable/btn_orange"
-                    android:text="@string/download"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/quick_sites"
                     android:textColor="@color/zaptune_text"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/divider_fade_right" />
             </LinearLayout>
 
-            <!-- Quick Grab Sites Grid -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/quick_sites"
-                android:textColor="@color/zaptune_text"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
+            <!-- Compact 1-row 3-icon Quick Sites: YouTube | WA Status | More -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:weightSum="3">
 
                 <LinearLayout
                     android:id="@+id/siteYoutube"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
+                    android:layout_margin="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/site_card_bg"
+                    android:background="@drawable/site_card_compact_bg"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="16dp">
+                    android:paddingTop="13dp"
+                    android:paddingBottom="11dp">
 
                     <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="27dp"
+                        android:layout_height="27dp"
+                        android:contentDescription="YouTube"
                         android:src="@drawable/ic_site_youtube" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
                         android:gravity="center"
-                        android:lines="2"
+                        android:maxLines="1"
                         android:text="YouTube"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/siteTiktok"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/site_card_bg"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="16dp">
-
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_site_tiktok" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:lines="2"
-                        android:text="TikTok"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/siteInstagram"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/site_card_bg"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="16dp">
-
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_site_instagram" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:lines="2"
-                        android:text="Instagram"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/siteFacebook"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/site_card_bg"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="16dp">
-
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_site_facebook" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:lines="2"
-                        android:text="Facebook"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp" />
+                        android:textColor="#EBFFFFFF"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/siteWhatsapp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
+                    android:layout_margin="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/site_card_bg"
+                    android:background="@drawable/site_card_compact_bg"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="16dp">
+                    android:paddingTop="13dp"
+                    android:paddingBottom="11dp">
 
                     <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:contentDescription="@string/status_title"
                         android:src="@drawable/ic_site_whatsapp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
                         android:gravity="center"
-                        android:lines="2"
-                        android:text="WhatsApp Status"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp" />
+                        android:maxLines="1"
+                        android:text="@string/site_wa_status"
+                        android:textColor="#EBFFFFFF"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/siteMore"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
+                    android:layout_margin="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/site_card_bg"
+                    android:background="@drawable/site_card_compact_bg"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="16dp">
+                    android:paddingTop="13dp"
+                    android:paddingBottom="11dp">
 
                     <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@android:drawable/ic_menu_add"
-                        android:tint="@color/zaptune_text" />
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:contentDescription="@string/tab_more"
+                        android:src="@drawable/ic_site_more_circle" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
                         android:gravity="center"
-                        android:lines="2"
+                        android:maxLines="1"
                         android:text="@string/tab_more"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp" />
+                        android:textColor="#EBFFFFFF"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- Space below Quick Sites so Quick Sites sit slightly lower while mountains remain visible above bottom nav -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.46"
+                android:minHeight="26dp" />
         </LinearLayout>
     </ScrollView>
 
