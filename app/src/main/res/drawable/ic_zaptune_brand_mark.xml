@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="38dp"
+    android:height="34dp"
+    android:viewportWidth="100"
+    android:viewportHeight="96">
+    <!-- Top-left horizontal bar of Z -->
+    <path
+        android:fillColor="#FF7A18"
+        android:pathData="M18,16 H56 L46,28 H18 Z" />
+    <!-- Top-right slanted arm of Z -->
+    <path
+        android:fillColor="#FF5744"
+        android:pathData="M61,16 H78 L55,45 H46 Z" />
+    <!-- Middle lightning zigzag -->
+    <path
+        android:fillColor="#FF6B35"
+        android:pathData="M53,24 L29,52 H41 L29,76 L53,47 H41 Z" />
+    <!-- Bottom-left slanted foot -->
+    <path
+        android:fillColor="#FF5249"
+        android:pathData="M26,56 H35 L22,82 H10 Z" />
+    <!-- Bottom-middle Z bar curved around music note head -->
+    <path
+        android:fillColor="#FF3D77"
+        android:pathData="M37,70 H50 C46.5,73.5 46.5,78.5 51,82 H28 Z" />
+    <!-- Eighth music note -->
+    <path
+        android:fillColor="#FF1F7A"
+        android:pathData="M68,32 H74 C76,40 87,46 87,56 C87,61.5 84,65.5 79.5,67.5 C82.5,61 81,53 74,47.5 V72.5 C74,78.3 69.3,83 63.5,83 C57.7,83 53,78.3 53,72.5 C53,66.7 57.7,62 63.5,62 C65.2,62 66.7,62.4 68,63.1 V32 Z" />
+</vector>

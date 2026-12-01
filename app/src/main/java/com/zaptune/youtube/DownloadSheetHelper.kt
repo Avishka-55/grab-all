@@ -324,6 +324,16 @@ object DownloadSheetHelper {
 
         // Optional quick actions row when opened from Home screen / Shared link / Clipboard pill
         if (showQuickActions) {
+            sheet.addView(
+                TextView(context).apply {
+                    text = "▶ Play Now"
+                    textSize = 11.5f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(colorSub)
+                    setPadding(dp(2), 0, 0, dp(6))
+                }
+            )
+
             val quickRow = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(
