@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -87,6 +88,17 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
     private val pausedRows = mutableSetOf<String>()
     private val rowMode = mutableMapOf<String, String>()
     private val rowDisplayTitle = mutableMapOf<String, String>()
+
+    /**
+     * Per-row text-throttle state: progress ticks arrive up to 4x/second, but
+     * rewriting the text lines + sweeping the whole list that often forces a
+     * full re-layout every tick (the visible flicker). Text refreshes at most
+     * once a second per row, except on status transitions or when the whole
+     * percent changed. The ProgressBar itself is always updated immediately.
+     */
+    private val rowLastTextUpdateMs = mutableMapOf<String, Long>()
+    private val rowLastStatus = mutableMapOf<String, DownloadProgressBus.Status>()
+    private val rowLastPct = mutableMapOf<String, Int?>()
 
     private val historyIo = Executors.newSingleThreadExecutor()
     private var historyLoaded = false
@@ -992,18 +1004,42 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
         }
     }
 
+    /** Assign text only when it actually differs, to avoid redundant layout passes. */
+    private fun setTextIfChanged(view: TextView?, text: String) {
+        if (view != null && view.text.toString() != text) {
+            view.text = text
+        }
+    }
+
     private fun updateRow(state: DownloadProgressBus.State) {
         val ctx = context ?: return
         if (!::queueContainer.isInitialized) return
 
+        // Throttle the text lines: progress ticks arrive up to 4x/second, but
+        // the text only needs to refresh ~once a second (or immediately on a
+        // status transition / whole-percent change). The ProgressBar below is
+        // still updated on every tick so progress stays smooth.
+        val now = SystemClock.uptimeMillis()
+        val lastStatus = rowLastStatus[state.id]
+        val statusChanged = lastStatus != state.status
+        val pctInt = state.percent?.toInt()
+        val pctChanged = pctInt != rowLastPct[state.id]
+        val lastTextMs = rowLastTextUpdateMs[state.id] ?: 0L
+        val allowText = statusChanged || pctChanged || now - lastTextMs >= 1000L
+
         val resolvedTitle = resolveFriendlyTitle(ctx, state.id, state.title, state.output ?: rowOutput[state.id])
         rowDisplayTitle[state.id] = resolvedTitle
 
+        var rowAdded = false
         val statusView = rowStatus[state.id] ?: run {
             addRow(state.id, resolvedTitle, "", addToTop = true)
+            rowAdded = true
             rowStatus[state.id] ?: return
         }
-        rowTitle[state.id]?.text = resolvedTitle
+        // Record the status once the row exists, so early returns below don't
+        // leave a stale "last status" behind.
+        rowLastStatus[state.id] = state.status
+        if (allowText) setTextIfChanged(rowTitle[state.id], resolvedTitle)
 
         val detailView = rowDetail[state.id]
         val progressView = rowProgress[state.id]
@@ -1028,11 +1064,13 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
         val isAudioRow = (mode?.contains("Audio", ignoreCase = true) == true) ||
             (state.output?.let { isAudioOutput(ctx, it) } == true) ||
             (rowIsAudio[state.id] == true)
+        val prevAudio = rowIsAudio[state.id]
         rowIsAudio[state.id] = isAudioRow
+        val audioChanged = prevAudio != isAudioRow
 
         if (cancelledUrls.contains(state.id)) {
             rowIsActive[state.id] = false
-            statusView.text = getString(R.string.queue_cancelled)
+            setTextIfChanged(statusView, getString(R.string.queue_cancelled))
             statusView.setTextColor(ContextCompat.getColor(ctx, R.color.zaptune_subtext))
             detailView?.visibility = View.GONE
             progressView?.visibility = View.GONE
@@ -1061,7 +1099,7 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
             }
             val finalTitle = resolveFriendlyTitle(ctx, state.id, state.title, rowOutput[state.id])
             rowDisplayTitle[state.id] = finalTitle
-            rowTitle[state.id]?.text = finalTitle
+            setTextIfChanged(rowTitle[state.id], finalTitle)
             DownloadHistory.record(
                 ctx, state.id, mode ?: "", "Done", null, state.output, finalTitle
             )
@@ -1073,12 +1111,11 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
 
         val modeSuffix = mode?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""
         val sizeSuffix = rowFileSize[state.id]?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""
-        statusView.text = when (state.status) {
+        val newStatusText = when (state.status) {
             DownloadProgressBus.Status.PREPARING ->
                 getString(R.string.queue_preparing) + modeSuffix
             DownloadProgressBus.Status.DOWNLOADING -> {
-                val pct = state.percent?.toInt()
-                val base = if (pct != null) getString(R.string.queue_downloading, pct)
+                val base = if (pctInt != null) getString(R.string.queue_downloading, pctInt)
                 else getString(R.string.queue_downloading_unknown)
                 val itemSuffix = state.item?.let { " · $it" } ?: ""
                 base + itemSuffix + modeSuffix
@@ -1090,14 +1127,17 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
             DownloadProgressBus.Status.PAUSED ->
                 getString(R.string.queue_paused) + modeSuffix
         }
-        statusView.setTextColor(
-            when (state.status) {
-                DownloadProgressBus.Status.COMPLETE -> Color.parseColor("#6EE7B7")
-                DownloadProgressBus.Status.FAILED -> Color.parseColor("#FF7A7A")
-                DownloadProgressBus.Status.PAUSED -> ContextCompat.getColor(ctx, R.color.zaptune_subtext)
-                else -> ContextCompat.getColor(ctx, R.color.zaptune_orange)
-            }
-        )
+        if (allowText) {
+            setTextIfChanged(statusView, newStatusText)
+            statusView.setTextColor(
+                when (state.status) {
+                    DownloadProgressBus.Status.COMPLETE -> Color.parseColor("#6EE7B7")
+                    DownloadProgressBus.Status.FAILED -> Color.parseColor("#FF7A7A")
+                    DownloadProgressBus.Status.PAUSED -> ContextCompat.getColor(ctx, R.color.zaptune_subtext)
+                    else -> ContextCompat.getColor(ctx, R.color.zaptune_orange)
+                }
+            )
+        }
 
         when (state.status) {
             DownloadProgressBus.Status.PREPARING -> {
@@ -1123,20 +1163,22 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
             }
         }
 
+        val wasActive = rowIsActive[state.id]
         val isActive = state.status == DownloadProgressBus.Status.DOWNLOADING ||
             state.status == DownloadProgressBus.Status.PAUSED ||
             state.status == DownloadProgressBus.Status.PREPARING
+        val activeChanged = wasActive != isActive
         rowIsActive[state.id] = isActive
         cancelView?.visibility = if (isActive) View.VISIBLE else View.GONE
         pauseView?.visibility = if (
             state.status == DownloadProgressBus.Status.DOWNLOADING ||
             state.status == DownloadProgressBus.Status.PAUSED
         ) View.VISIBLE else View.GONE
-        pauseView?.text = if (state.status == DownloadProgressBus.Status.PAUSED) {
+        setTextIfChanged(pauseView, if (state.status == DownloadProgressBus.Status.PAUSED) {
             "▶ Resume"
         } else {
             "⏸ Pause"
-        }
+        })
 
         copyView?.visibility = if (
             state.status == DownloadProgressBus.Status.FAILED ||
@@ -1154,7 +1196,7 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
 
         val hasOutput = state.status == DownloadProgressBus.Status.COMPLETE &&
             rowOutput.containsKey(state.id)
-        openView?.text = if (isAudioRow) "▶ Play" else "▶ Open"
+        setTextIfChanged(openView, if (isAudioRow) "▶ Play" else "▶ Open")
         openView?.visibility = if (hasOutput) View.VISIBLE else View.GONE
         deleteView?.visibility = if (hasOutput) View.VISIBLE else View.GONE
 
@@ -1164,11 +1206,20 @@ class DownloadsFragment : Fragment(), MainActivity.TabFragment {
             state.status == DownloadProgressBus.Status.DOWNLOADING) &&
             !state.detail.isNullOrBlank() && detailView != null
         ) {
-            detailView.text = state.detail
+            if (allowText) setTextIfChanged(detailView, state.detail)
             detailView.visibility = View.VISIBLE
         } else {
             detailView?.visibility = View.GONE
         }
-        refreshFilterAndChrome()
+        if (allowText) {
+            rowLastTextUpdateMs[state.id] = now
+            rowLastPct[state.id] = pctInt
+        }
+        // The header counts / filter visibility only depend on the row's
+        // active + audio state and on rows being added, so skip the
+        // whole-list sweep on plain progress ticks.
+        if (statusChanged || activeChanged || audioChanged || rowAdded) {
+            refreshFilterAndChrome()
+        }
     }
 }
