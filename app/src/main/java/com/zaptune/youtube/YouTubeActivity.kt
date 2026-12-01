@@ -1342,9 +1342,11 @@ class YouTubeActivity : AppCompatActivity() {
 
         io.execute {
             // Load disk-cached Home feed off the main thread so Activity opens with 0ms disk I/O stall
+            var showedCache = false
             if (!musicMode && !forceNetworkRefresh && lastExploreItems.isEmpty()) {
                 val cached = YouTubeStore.loadHomeFeedCache(applicationContext, accountKey)
                 if (cached != null && cached.items.isNotEmpty()) {
+                    showedCache = true
                     runOnUiThread {
                         if (gen != requestGen || isFinishing) return@runOnUiThread
                         lastExploreItems = cached.items.toMutableList()
