@@ -28,11 +28,15 @@
     <string name="queue_retry">Retry</string>
     <string name="queue_clear">Clear</string>
     <string name="grab">Grab</string>
+    <string name="grab_upper">GRAB</string>
     <string name="refresh_link">Refresh link</string>
     <string name="browse_close">✕</string>
     <string name="link_not_detected">Link not detected — open a video or playlist, then tap Refresh link</string>
     <string name="search_to_download">Paste a link</string>
-    <string name="quick_sites">Quick Grab Sites</string>
+    <string name="search_or_paste_hint">Search or paste a link…</string>
+    <string name="quick_sites">Quick Sites</string>
+    <string name="site_browser">Browser</string>
+    <string name="site_wa_status">WA Status</string>
     <string name="site_active">Active</string>
     <string name="site_soon">Soon</string>
     <string name="site_browse">Browse</string>

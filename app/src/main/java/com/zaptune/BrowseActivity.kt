@@ -314,7 +314,7 @@ class BrowseActivity : AppCompatActivity() {
         }
         if (savedInstanceState == null) {
             val startUrl = intent.getStringExtra("start_url")
-                ?: "https://m.youtube.com"
+                ?: "https://www.google.com"
             webView.loadUrl(startUrl)
         }
     }
