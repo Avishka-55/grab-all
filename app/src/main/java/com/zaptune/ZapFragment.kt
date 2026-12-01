@@ -30,6 +30,7 @@ import androidx.fragment.app.Fragment
 import com.zaptune.engine.FastYouTubeDownloader
 import com.zaptune.engine.LinkDetector
 import com.zaptune.engine.LinkKind
+import com.zaptune.engine.WebViewCookieSync
 import com.zaptune.youtube.DownloadSheetHelper
 import com.zaptune.youtube.YouTubeActivity
 import com.zaptune.youtube.YouTubePlaybackService
@@ -306,6 +307,14 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
         pendingShareIntent?.let {
             pendingShareIntent = null
             handleShareIntent(it)
+        }
+
+        // Pre-warm Chromium CookieManager & YouTube session snapshot off the main thread
+        // right after Home draws its first frame so tapping YouTube / Music opens snappily.
+        view.post {
+            if (isAdded) {
+                WebViewCookieSync.prewarmAsync(ctx.applicationContext)
+            }
         }
     }
 

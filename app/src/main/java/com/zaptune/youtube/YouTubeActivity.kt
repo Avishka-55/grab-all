@@ -125,6 +125,7 @@ class YouTubeActivity : AppCompatActivity() {
     private var mePagingMode = PagingMode.NONE
     private var isLoadingMoreMe = false
     private var lastAccountFingerprint: String? = null
+    private var skipNextResumeRefresh = true
 
     private val playbackListener: (YouTubePlaybackState) -> Unit = { state ->
         updateMiniPlayer(state)
@@ -169,7 +170,6 @@ class YouTubeActivity : AppCompatActivity() {
         loading = findViewById(R.id.ytLoading)
         emptyView = findViewById(R.id.ytEmpty)
         ThumbnailLoader.init(this)
-        buildSkeletonRows()
 
         miniBar = findViewById(R.id.miniPlayerBar)
         miniThumb = findViewById(R.id.miniThumb)
@@ -453,11 +453,8 @@ class YouTubeActivity : AppCompatActivity() {
         tabViews[Tab.EXPLORE]?.text = if (hasPersonalSeeds) "For You" else "Explore"
     }
 
-    private fun currentAccountFingerprint(): String {
-        val signedIn = isSignedInToYouTube()
-        val token = if (signedIn) WebViewCookieSync.getLoginInfoToken().orEmpty() else ""
-        return "$signedIn:$token"
-    }
+    private fun currentAccountFingerprint(): String =
+        WebViewCookieSync.getAccountFingerprintFast(this)
 
     override fun onResume() {
         super.onResume()
@@ -470,6 +467,12 @@ class YouTubeActivity : AppCompatActivity() {
             ThumbnailLoader.retryMissingImagesIn(recycler)
             ThumbnailLoader.retryMissingImagesIn(miniBar, defaultTargetWidthPx = 160)
         }
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false
+            YouTubePlaybackService.addListener(playbackListener)
+            return
+        }
+        WebViewCookieSync.invalidateSessionCache()
         refreshAccountButton()
         val fp = currentAccountFingerprint()
         if (lastAccountFingerprint != null && fp != lastAccountFingerprint) {
@@ -490,10 +493,8 @@ class YouTubeActivity : AppCompatActivity() {
         YouTubePlaybackService.addListener(playbackListener)
     }
 
-    private fun isSignedInToYouTube(): Boolean {
-        return WebViewCookieSync.hasLoggedInYouTubeSession() ||
-            WebViewCookieSync.buildYouTubeAuthHeaders(this) != null
-    }
+    private fun isSignedInToYouTube(): Boolean =
+        WebViewCookieSync.isSignedInFast(this)
 
     private fun refreshAccountButton() {
         val signedIn = isSignedInToYouTube()
@@ -878,6 +879,9 @@ class YouTubeActivity : AppCompatActivity() {
     private fun setPlaylistSkeletonVisible(visible: Boolean) {
         if (!::skeletonList.isInitialized) return
         if (visible) {
+            if (skeletonList.childCount == 0) {
+                buildSkeletonRows()
+            }
             recycler.visibility = View.INVISIBLE
             loading.visibility = View.GONE
             emptyView.visibility = View.GONE
@@ -1313,39 +1317,17 @@ class YouTubeActivity : AppCompatActivity() {
         syncCardStyleForCurrentView()
 
         val accountKey = currentAccountFingerprint()
-        // Instant 0ms disk-cached Home feed on open, then quietly refresh in background!
-        var showedCache = false
-        if (!musicMode && !forceNetworkRefresh) {
-            val cached = YouTubeStore.loadHomeFeedCache(applicationContext, accountKey)
-            if (cached != null && cached.items.isNotEmpty()) {
-                showedCache = true
-                lastExploreItems = cached.items.toMutableList()
-                if (cached.chips.isNotEmpty()) {
-                    homeTopicChips = cached.chips
-                    if (selectedTopicLabel == null) {
-                        selectedTopicLabel = cached.chips.firstOrNull { it.selected }?.label
-                            ?: cached.chips.firstOrNull()?.label
-                    }
-                    renderHomeTopicChips()
-                }
-                if (currentTab == Tab.EXPLORE && openPlaylist == null) {
-                    showItems(lastExploreItems, "Search above to find any YouTube video or playlist")
-                }
-            }
-        }
-
         updateSwipeRefreshEnabled()
-        if (showedCache) {
+        if (forceNetworkRefresh && lastExploreItems.isNotEmpty()) {
+            syncProgress.visibility = View.GONE
+            swipeRefresh.isRefreshing = true
             setLoading(false)
+        } else if (lastExploreItems.isNotEmpty() && !musicMode) {
             syncProgress.visibility = View.VISIBLE
+            setLoading(false)
         } else {
             syncProgress.visibility = View.GONE
-            if (forceNetworkRefresh && lastExploreItems.isNotEmpty()) {
-                swipeRefresh.isRefreshing = true
-                setLoading(false)
-            } else {
-                setLoading(true)
-            }
+            setLoading(true)
         }
 
         val knownMusicToken = homeTopicChips.firstOrNull {
@@ -1359,6 +1341,29 @@ class YouTubeActivity : AppCompatActivity() {
         val previousContinuation = if (forceNetworkRefresh) exploreContinuation else null
 
         io.execute {
+            // Load disk-cached Home feed off the main thread so Activity opens with 0ms disk I/O stall
+            if (!musicMode && !forceNetworkRefresh && lastExploreItems.isEmpty()) {
+                val cached = YouTubeStore.loadHomeFeedCache(applicationContext, accountKey)
+                if (cached != null && cached.items.isNotEmpty()) {
+                    runOnUiThread {
+                        if (gen != requestGen || isFinishing) return@runOnUiThread
+                        lastExploreItems = cached.items.toMutableList()
+                        if (cached.chips.isNotEmpty()) {
+                            homeTopicChips = cached.chips
+                            if (selectedTopicLabel == null) {
+                                selectedTopicLabel = cached.chips.firstOrNull { it.selected }?.label
+                                    ?: cached.chips.firstOrNull()?.label
+                            }
+                            renderHomeTopicChips()
+                        }
+                        if (currentTab == Tab.EXPLORE && openPlaylist == null) {
+                            showItems(lastExploreItems, "Search above to find any YouTube video or playlist")
+                        }
+                        setLoading(false)
+                        syncProgress.visibility = View.VISIBLE
+                    }
+                }
+            }
             var page = if (musicMode) {
                 YouTubeInnerTube.fetchPersonalizedMusicPage(
                     context = applicationContext,
