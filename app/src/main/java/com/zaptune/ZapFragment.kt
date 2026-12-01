@@ -117,7 +117,7 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
 
         // Smoked-glass search capsule with silver-white rim + top/bottom orange flares
         view.findViewById<FrameLayout>(R.id.searchGlowWrap).background =
-            ZapChromeDrawables.SearchPillGlowDrawable(density, glowInsetYDp = 10f)
+            ZapChromeDrawables.SearchPillGlowDrawable(density, glowInsetYDp = 12f)
 
         linkInput = view.findViewById(R.id.linkInput)
         clearLinkButton = view.findViewById(R.id.clearLinkButton)
@@ -230,15 +230,9 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
             launchWithSmoothTransition(Intent(ctx, SitesActivity::class.java))
         }
 
-        // Quick Sites (4 compact cards): YouTube | Browser (Google) | WA Status | More
+        // Quick Sites (3 compact cards): YouTube | WA Status | More
         view.findViewById<LinearLayout>(R.id.siteYoutube).setOnClickListener {
             launchWithSmoothTransition(Intent(ctx, YouTubeActivity::class.java))
-        }
-        view.findViewById<LinearLayout>(R.id.siteBrowser).setOnClickListener {
-            launchWithSmoothTransition(
-                Intent(ctx, BrowseActivity::class.java)
-                    .putExtra("start_url", "https://www.google.com")
-            )
         }
         view.findViewById<LinearLayout>(R.id.siteWhatsapp).setOnClickListener {
             launchWithSmoothTransition(Intent(ctx, StatusActivity::class.java))

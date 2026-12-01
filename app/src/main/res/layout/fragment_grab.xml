@@ -6,11 +6,12 @@
     android:layout_height="match_parent"
     android:background="#05070D">
 
-    <!-- Exact Solar Saturn cosmic backdrop -->
+    <!-- Exact Solar Saturn cosmic backdrop shifted to align cleanly below taller header -->
     <ImageView
         android:id="@+id/grabCosmosBackdrop"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginTop="24dp"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
         android:src="@drawable/bg_grab_cosmos"
@@ -19,14 +20,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Sleek Dark Glass Top Nav Bar (glow + orange corner rim drawn by TopBarGlowDrawable) -->
+    <!-- Flush Full-Bleed Top Nav Bar (square top, 32dp curved bottom like main + dark glow) -->
     <FrameLayout
         android:id="@+id/header"
         android:layout_width="0dp"
-        android:layout_height="60dp"
-        android:layout_marginStart="6dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="6dp"
+        android:layout_height="86dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -36,13 +34,15 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="18dp"
-            android:paddingEnd="14dp">
+            android:paddingStart="22dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="8dp">
 
             <ImageView
                 android:id="@+id/headerBrandIcon"
-                android:layout_width="38dp"
-                android:layout_height="34dp"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
                 android:contentDescription="@string/app_name"
                 android:scaleType="fitCenter"
                 android:src="@mipmap/ic_launcher_foreground" />
@@ -51,19 +51,19 @@
                 android:id="@+id/headerBrandText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="11dp"
                 android:layout_weight="1"
                 android:includeFontPadding="false"
                 android:letterSpacing="-0.02"
                 android:text="@string/app_name"
                 android:textColor="@color/zaptune_text"
-                android:textSize="23sp"
+                android:textSize="27sp"
                 android:textStyle="bold|italic" />
 
             <ImageView
                 android:id="@+id/headerDownloadsBtn"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/nav_downloads"
                 android:padding="7dp"
@@ -76,7 +76,7 @@
         android:id="@+id/topTabsRow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal"
         android:paddingStart="18dp"
         android:paddingEnd="18dp"
@@ -151,50 +151,50 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
+            android:paddingStart="18dp"
             android:paddingTop="4dp"
-            android:paddingEnd="20dp"
+            android:paddingEnd="18dp"
             android:paddingBottom="10dp">
 
             <!-- Open space framing Saturn & moon cleanly above the Search bar -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1.35"
-                android:minHeight="155dp" />
+                android:layout_weight="1.15"
+                android:minHeight="135dp" />
 
-            <!-- Smoked-Glass Pill Search Bar (glow aura & rim drawn by SearchPillGlowDrawable) -->
+            <!-- Bigger, Eye-Catching Smoked-Glass Pill Search Bar -->
             <FrameLayout
                 android:id="@+id/searchGlowWrap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp">
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp">
 
                 <LinearLayout
                     android:id="@+id/linkRow"
                     android:layout_width="match_parent"
-                    android:layout_height="54dp"
+                    android:layout_height="62dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="18dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="6dp"
-                    android:paddingBottom="5dp">
+                    android:paddingStart="20dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="6dp">
 
                     <ImageView
                         android:id="@+id/searchLeadingIcon"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_search_glass" />
 
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="20dp"
+                        android:layout_height="22dp"
                         android:layout_marginStart="12dp"
                         android:layout_marginEnd="12dp"
-                        android:background="#33FFFFFF" />
+                        android:background="#3AFFFFFF" />
 
                     <EditText
                         android:id="@+id/linkInput"
@@ -211,35 +211,35 @@
                         android:paddingEnd="4dp"
                         android:singleLine="true"
                         android:textColor="@color/zaptune_text"
-                        android:textColorHint="#B8C0CE"
-                        android:textSize="14sp" />
+                        android:textColorHint="#C6CEDB"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/clearLinkButton"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
                         android:layout_marginEnd="4dp"
                         android:gravity="center"
                         android:text="✕"
                         android:textColor="@color/zaptune_subtext"
-                        android:textSize="14sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
 
                     <Button
                         android:id="@+id/grabButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="46dp"
                         android:background="@drawable/btn_grab_pill"
-                        android:letterSpacing="0.05"
-                        android:minWidth="80dp"
+                        android:letterSpacing="0.06"
+                        android:minWidth="92dp"
                         android:minHeight="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="22dp"
+                        android:paddingEnd="22dp"
                         android:stateListAnimator="@null"
                         android:text="@string/grab_upper"
                         android:textColor="@color/zaptune_text"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </FrameLayout>
@@ -390,12 +390,12 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Clean dark cosmic gap between Search bar and Quick Sites -->
+            <!-- Flexible spacer pushing Quick Sites cleanly toward the bottom -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.62"
-                android:minHeight="40dp" />
+                android:layout_weight="0.88"
+                android:minHeight="44dp" />
 
             <!-- Centered Quick Sites Section Header with fading side hairlines -->
             <LinearLayout
@@ -403,8 +403,8 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp">
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
 
                 <View
                     android:layout_width="0dp"
@@ -429,62 +429,34 @@
                     android:background="@drawable/divider_fade_right" />
             </LinearLayout>
 
-            <!-- Compact 1-row 4-icon Quick Sites: YouTube | Browser | WA Status | More -->
+            <!-- Compact 1-row 3-icon Quick Sites: YouTube | WA Status | More -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:weightSum="4">
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:weightSum="3">
 
                 <LinearLayout
                     android:id="@+id/siteYoutube"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
+                    android:layout_margin="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/site_card_compact_bg"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="11dp"
-                    android:paddingBottom="9dp">
+                    android:paddingTop="13dp"
+                    android:paddingBottom="11dp">
 
                     <ImageView
-                        android:layout_width="25dp"
-                        android:layout_height="25dp"
+                        android:layout_width="27dp"
+                        android:layout_height="27dp"
                         android:contentDescription="YouTube"
                         android:src="@drawable/ic_site_youtube" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:text="YouTube"
-                        android:textColor="#E8FFFFFF"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/siteBrowser"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/site_card_compact_bg"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingTop="11dp"
-                    android:paddingBottom="9dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@string/site_browser"
-                        android:src="@drawable/ic_site_browser" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -493,26 +465,26 @@
                         android:ellipsize="end"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:text="@string/site_browser"
-                        android:textColor="#E8FFFFFF"
-                        android:textSize="11sp" />
+                        android:text="YouTube"
+                        android:textColor="#EBFFFFFF"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/siteWhatsapp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
+                    android:layout_margin="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/site_card_compact_bg"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="11dp"
-                    android:paddingBottom="9dp">
+                    android:paddingTop="13dp"
+                    android:paddingBottom="11dp">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
                         android:contentDescription="@string/status_title"
                         android:src="@drawable/ic_site_whatsapp" />
 
@@ -524,25 +496,25 @@
                         android:gravity="center"
                         android:maxLines="1"
                         android:text="@string/site_wa_status"
-                        android:textColor="#E8FFFFFF"
-                        android:textSize="11sp" />
+                        android:textColor="#EBFFFFFF"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/siteMore"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
+                    android:layout_margin="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/site_card_compact_bg"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="11dp"
-                    android:paddingBottom="9dp">
+                    android:paddingTop="13dp"
+                    android:paddingBottom="11dp">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
                         android:contentDescription="@string/tab_more"
                         android:src="@drawable/ic_site_more_circle" />
 
@@ -554,17 +526,17 @@
                         android:gravity="center"
                         android:maxLines="1"
                         android:text="@string/tab_more"
-                        android:textColor="#E8FFFFFF"
-                        android:textSize="11sp" />
+                        android:textColor="#EBFFFFFF"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Space below Quick Sites so the golden rocky mountain horizon shows clearly -->
+            <!-- Small bottom breathing margin so Quick Sites sit lower over the golden mountain ridge -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.52"
-                android:minHeight="36dp" />
+                android:layout_weight="0.14"
+                android:minHeight="10dp" />
         </LinearLayout>
     </ScrollView>
 

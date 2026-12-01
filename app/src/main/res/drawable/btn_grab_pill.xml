@@ -3,13 +3,16 @@
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
             <solid android:color="#DE6410" />
-            <corners android:radius="24dp" />
+            <corners android:radius="26dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/zaptune_orange" />
-            <corners android:radius="24dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#FF8C20"
+                android:endColor="#FF6214" />
+            <corners android:radius="26dp" />
         </shape>
     </item>
 </selector>
