@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.LruCache
 import android.util.Size
 import android.view.LayoutInflater
@@ -44,6 +45,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.zaptune.engine.MediaStorePublisher
 import java.io.File
 import java.util.Collections
+import java.util.Timer
+import java.util.TimerTask
 import java.util.concurrent.Executors
 
 /**
@@ -54,7 +57,8 @@ import java.util.concurrent.Executors
  * - Tap any image to enlarge full-screen; tap any video to play in-app via
  *   Media3 ExoPlayer with audio & seek bar (no download needed first)
  * - 1-tap Save to Downloads/ZapTune and Share right from grid or full-screen preview
- * - Supports Android 5-10 direct scan & Android 11+ persisted SAF tree URIs
+ * - Android 5-10: direct scan (legacy storage) · Android 11+: "All files access"
+ *   (Snaptube-style, one toggle in Settings) with the SAF folder picker as fallback
  */
 class StatusActivity : AppCompatActivity() {
 
@@ -74,6 +78,7 @@ class StatusActivity : AppCompatActivity() {
     private lateinit var loadingSpinner: ProgressBar
     private lateinit var emptyView: TextView
     private lateinit var grantBtn: Button
+    private lateinit var safBtn: Button
     private lateinit var tabImages: TextView
     private lateinit var tabVideos: TextView
 
@@ -95,6 +100,10 @@ class StatusActivity : AppCompatActivity() {
 
     private var previewIndex = -1
     private var previewPlayer: ExoPlayer? = null
+
+    // Snaptube-style "All files access" (Android 11+): polls until granted, then reloads.
+    private var allFilesPollTimer: Timer? = null
+    private var grantBtnAllFilesMode = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val ioExecutor = Executors.newSingleThreadExecutor()
@@ -172,7 +181,15 @@ class StatusActivity : AppCompatActivity() {
         recycler.setItemViewCacheSize(24)
         recycler.adapter = adapter
 
-        grantBtn.setOnClickListener { openWhatsAppSafPicker() }
+        grantBtn.setOnClickListener {
+            if (grantBtnAllFilesMode) {
+                openAllFilesAccessSettings()
+            } else {
+                openWhatsAppSafPicker()
+            }
+        }
+        safBtn = findViewById(R.id.statusGrantSaf)
+        safBtn.setOnClickListener { openWhatsAppSafPicker() }
         findViewById<TextView>(R.id.statusRefresh).setOnClickListener { loadStatusesAsync() }
 
         tabImages.setOnClickListener {
@@ -240,6 +257,19 @@ class StatusActivity : AppCompatActivity() {
         previewPlayer?.pause()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Returning from the All-files-access Settings screen (Android 11+):
+        // the poll timer only exists if we opened Settings, so a first launch
+        // never double-loads here. Re-check the grant and reload if allowed.
+        if (allFilesPollTimer != null) {
+            stopAllFilesPoll()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && hasAllFilesAccess()) {
+                loadStatusesAsync()
+            }
+        }
+    }
+
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (previewOverlay.visibility == View.VISIBLE) {
@@ -250,10 +280,68 @@ class StatusActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        stopAllFilesPoll()
         releasePreviewPlayer()
         thumbExecutor.shutdownNow()
         ioExecutor.shutdownNow()
         super.onDestroy()
+    }
+
+    /**
+     * Snaptube-style "All files access" for Android 11+ (SDK >= 30 only).
+     * Opens the system Settings page for this app; if that intent does not
+     * resolve on the device, falls back to the generic all-files Settings page.
+     * Then polls every 500 ms until the grant lands and reloads the statuses.
+     * Never called on SDK < 30 — Android 10 and below keep the legacy-flag path.
+     */
+    private fun hasAllFilesAccess(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            Environment.isExternalStorageManager()
+    }
+
+    private fun openAllFilesAccessSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val packageUri = Uri.parse("package:$packageName")
+        var intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+            data = packageUri
+        }
+        if (!isIntentResolvable(intent)) {
+            intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Could not open Settings", Toast.LENGTH_SHORT).show()
+            return
+        }
+        startAllFilesPoll()
+    }
+
+    private fun isIntentResolvable(intent: Intent): Boolean {
+        return packageManager.queryIntentActivities(
+            intent, PackageManager.MATCH_DEFAULT_ONLY
+        ).isNotEmpty()
+    }
+
+    private fun startAllFilesPoll() {
+        stopAllFilesPoll()
+        allFilesPollTimer = Timer().apply {
+            scheduleAtFixedRate(object : TimerTask() {
+                override fun run() {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                        Environment.isExternalStorageManager()
+                    ) {
+                        stopAllFilesPoll()
+                        mainHandler.post { loadStatusesAsync() }
+                    }
+                }
+            }, 0L, 500L)
+        }
+    }
+
+    private fun stopAllFilesPoll() {
+        allFilesPollTimer?.cancel()
+        allFilesPollTimer = null
     }
 
     private fun openWhatsAppSafPicker() {
@@ -391,16 +479,32 @@ class StatusActivity : AppCompatActivity() {
 
                 val totalEmpty = allImages.isEmpty() && allVideos.isEmpty()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    grantBtn.visibility = if (totalEmpty) View.VISIBLE else View.GONE
-                    if (totalEmpty) {
+                    if (totalEmpty && !hasAllFilesAccess() && noSafYet) {
+                        // Snaptube-style: "All files access" first, SAF folder picker as fallback.
+                        grantBtnAllFilesMode = true
+                        grantBtn.text = "Allow all files access"
+                        grantBtn.visibility = View.VISIBLE
+                        safBtn.visibility = View.VISIBLE
+                        emptyView.text = "WhatsApp statuses need file access. Allow all files access in Settings (one toggle), or pick the .Statuses folder instead."
+                    } else if (totalEmpty) {
+                        grantBtnAllFilesMode = false
+                        grantBtn.text = "Grant WhatsApp Folder Access"
+                        grantBtn.visibility = View.VISIBLE
+                        safBtn.visibility = View.GONE
                         emptyView.text = if (noSafYet) {
                             "Tap the button above and select \"Use this folder\" on WhatsApp's .Statuses folder (one-time Android 11+ permission)."
                         } else {
                             getString(R.string.status_empty)
                         }
+                    } else {
+                        grantBtnAllFilesMode = false
+                        grantBtn.visibility = View.GONE
+                        safBtn.visibility = View.GONE
                     }
                 } else {
+                    grantBtnAllFilesMode = false
                     grantBtn.visibility = View.GONE
+                    safBtn.visibility = View.GONE
                     if (totalEmpty) {
                         emptyView.text = getString(R.string.status_empty)
                     }
