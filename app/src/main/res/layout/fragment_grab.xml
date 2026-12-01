@@ -6,24 +6,21 @@
     android:layout_height="match_parent"
     android:background="#05070D">
 
-    <!-- Exact Solar Saturn cosmic backdrop bottom-anchored via matrix so mountains sit flush above bottom nav -->
-    <ImageView
+    <!-- Responsive dual-layer Saturn + full mountain horizon backdrop (CosmosBackdropDrawable) -->
+    <View
         android:id="@+id/grabCosmosBackdrop"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:contentDescription="@null"
-        android:scaleType="matrix"
-        android:src="@drawable/bg_grab_cosmos"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Flush Full-Bleed Option A Midnight Indigo Top Nav Bar (square top, 32dp curved bottom) -->
+    <!-- Flush Full-Bleed Option A Midnight Indigo Top Nav Bar (exact 92dp main height, 32dp curved bottom) -->
     <FrameLayout
         android:id="@+id/header"
         android:layout_width="0dp"
-        android:layout_height="82dp"
+        android:layout_height="92dp"
         android:elevation="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -156,12 +153,12 @@
             android:paddingEnd="18dp"
             android:paddingBottom="10dp">
 
-            <!-- Open space framing Saturn & moon cleanly above the Search bar -->
+            <!-- Open space framing smaller Saturn & moon cleanly above the Search bar -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1.05"
-                android:minHeight="62dp" />
+                android:layout_weight="0.98"
+                android:minHeight="54dp" />
 
             <!-- Bigger, Eye-Catching Smoked-Glass Pill Search Bar -->
             <FrameLayout
@@ -394,8 +391,8 @@
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.40"
-                android:minHeight="14dp" />
+                android:layout_weight="0.30"
+                android:minHeight="10dp" />
 
             <!-- Centered Quick Sites Section Header with fading side hairlines -->
             <LinearLayout
@@ -531,12 +528,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Space below Quick Sites so Quick Sites sit slightly higher and brighter golden mountains show flush above bottom nav -->
+            <!-- Space below Quick Sites so the full golden mountain ridge & slopes show cleanly above bottom nav -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="0.58"
-                android:minHeight="34dp" />
+                android:layout_weight="0.72"
+                android:minHeight="48dp" />
         </LinearLayout>
     </ScrollView>
 

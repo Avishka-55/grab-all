@@ -4,7 +4,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Matrix
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
@@ -98,27 +97,16 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
         val ctx = requireContext()
         val density = resources.displayMetrics.density
 
-        // Pin the golden mountain horizon (at 83.2% of artwork height) flush against the
-        // bottom nav bar across all aspect ratios while keeping Saturn cleanly below the tabs.
-        val backdrop = view.findViewById<ImageView>(R.id.grabCosmosBackdrop)
-        fun updateCosmosMatrix() {
-            val d = backdrop.drawable ?: return
-            val vw = backdrop.width
-            val vh = backdrop.height
-            val dw = d.intrinsicWidth
-            val dh = d.intrinsicHeight
-            if (vw <= 0 || vh <= 0 || dw <= 0 || dh <= 0) return
-            val visibleImgH = dh * 0.832f
-            val scale = maxOf(vw.toFloat() / dw.toFloat(), vh.toFloat() / visibleImgH)
-            val dx = (vw - dw * scale) * 0.5f
-            val dy = vh - visibleImgH * scale
-            backdrop.imageMatrix = Matrix().apply {
-                setScale(scale, scale)
-                postTranslate(dx, dy)
-            }
+        // Dual-layer responsive cosmos: slightly smaller/farther Saturn pinned cleanly below
+        // the top category tabs, plus brighter full rocky mountains flush above the bottom nav.
+        val backdrop = view.findViewById<View>(R.id.grabCosmosBackdrop)
+        val topTabsRow = view.findViewById<View>(R.id.topTabsRow)
+        val cosmosDrawable = ZapChromeDrawables.CosmosBackdropDrawable(ctx)
+        backdrop.background = cosmosDrawable
+        topTabsRow.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ ->
+            cosmosDrawable.topAnchorPx = bottom.toFloat()
         }
-        backdrop.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateCosmosMatrix() }
-        backdrop.post { updateCosmosMatrix() }
+        topTabsRow.post { cosmosDrawable.topAnchorPx = topTabsRow.bottom.toFloat() }
 
         // Top nav bar matching reference obsidian glass + orange bottom-right & center glow
         view.findViewById<FrameLayout>(R.id.header).background =
