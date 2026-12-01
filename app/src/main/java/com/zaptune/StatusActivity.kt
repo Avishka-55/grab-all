@@ -32,6 +32,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.media3.common.AudioAttributes
@@ -73,6 +74,7 @@ class StatusActivity : AppCompatActivity() {
     }
 
     private enum class Tab { IMAGES, VIDEOS }
+    private enum class GrantMode { NONE, ALL_FILES, RUNTIME_STORAGE, APP_SETTINGS, SAF }
 
     private lateinit var recycler: RecyclerView
     private lateinit var loadingSpinner: ProgressBar
@@ -101,9 +103,10 @@ class StatusActivity : AppCompatActivity() {
     private var previewIndex = -1
     private var previewPlayer: ExoPlayer? = null
 
-    // Snaptube-style "All files access" (Android 11+): polls until granted, then reloads.
+    // Android 11+ All files access poll (reloads & returns to app once toggled on)
     private var allFilesPollTimer: Timer? = null
-    private var grantBtnAllFilesMode = false
+    private var grantBtnMode: GrantMode = GrantMode.NONE
+    private var openedAppSettingsForStorage = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val ioExecutor = Executors.newSingleThreadExecutor()
@@ -120,10 +123,12 @@ class StatusActivity : AppCompatActivity() {
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             if (results.values.any { it }) {
+                grantBtnMode = GrantMode.NONE
+                grantBtn.visibility = View.GONE
+                safBtn.visibility = View.GONE
                 loadStatusesAsync()
             } else {
-                emptyView.text = getString(R.string.status_need_permission)
-                emptyView.visibility = View.VISIBLE
+                showLegacyPermissionDeniedUi()
             }
         }
 
@@ -182,10 +187,12 @@ class StatusActivity : AppCompatActivity() {
         recycler.adapter = adapter
 
         grantBtn.setOnClickListener {
-            if (grantBtnAllFilesMode) {
-                openAllFilesAccessSettings()
-            } else {
-                openWhatsAppSafPicker()
+            when (grantBtnMode) {
+                GrantMode.ALL_FILES -> openAllFilesAccessSettings()
+                GrantMode.RUNTIME_STORAGE -> permissionLauncher.launch(statusReadPermissions())
+                GrantMode.APP_SETTINGS -> openAppDetailsSettings()
+                GrantMode.SAF -> openWhatsAppSafPicker()
+                GrantMode.NONE -> loadStatusesAsync()
             }
         }
         safBtn = findViewById(R.id.statusGrantSaf)
@@ -259,12 +266,26 @@ class StatusActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Returning from the All-files-access Settings screen (Android 11+):
-        // the poll timer only exists if we opened Settings, so a first launch
-        // never double-loads here. Re-check the grant and reload if allowed.
         if (allFilesPollTimer != null) {
             stopAllFilesPoll()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && hasAllFilesAccess()) {
+                loadStatusesAsync()
+                return
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // If user granted All files access while away and we were waiting on permission, reload.
+            if (hasAllFilesAccess() && grantBtnMode == GrantMode.ALL_FILES) {
+                loadStatusesAsync()
+            }
+        } else if (openedAppSettingsForStorage) {
+            openedAppSettingsForStorage = false
+            val hasAll = statusReadPermissions().all {
+                ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+            }
+            if (hasAll) {
+                grantBtnMode = GrantMode.NONE
+                grantBtn.visibility = View.GONE
                 loadStatusesAsync()
             }
         }
@@ -332,7 +353,22 @@ class StatusActivity : AppCompatActivity() {
                         Environment.isExternalStorageManager()
                     ) {
                         stopAllFilesPoll()
-                        mainHandler.post { loadStatusesAsync() }
+                        mainHandler.post {
+                            if (isFinishing || isDestroyed) return@post
+                            // Bring StatusActivity back to foreground automatically once toggled ON
+                            try {
+                                startActivity(
+                                    Intent(this@StatusActivity, StatusActivity::class.java).apply {
+                                        addFlags(
+                                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                        )
+                                    }
+                                )
+                            } catch (_: Exception) {
+                            }
+                            loadStatusesAsync()
+                        }
                     }
                 }
             }, 0L, 500L)
@@ -342,6 +378,38 @@ class StatusActivity : AppCompatActivity() {
     private fun stopAllFilesPoll() {
         allFilesPollTimer?.cancel()
         allFilesPollTimer = null
+    }
+
+    private fun showLegacyPermissionDeniedUi() {
+        val perms = statusReadPermissions()
+        val canPromptAgain = perms.any {
+            ActivityCompat.shouldShowRequestPermissionRationale(this, it)
+        }
+        safBtn.visibility = View.GONE
+        emptyView.text = getString(R.string.status_need_permission)
+        emptyView.visibility = View.VISIBLE
+        if (canPromptAgain) {
+            grantBtnMode = GrantMode.RUNTIME_STORAGE
+            grantBtn.text = "Grant Storage Permission"
+        } else {
+            grantBtnMode = GrantMode.APP_SETTINGS
+            grantBtn.text = "Open App Settings"
+        }
+        grantBtn.visibility = View.VISIBLE
+    }
+
+    private fun openAppDetailsSettings() {
+        openedAppSettingsForStorage = true
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:$packageName")
+        )
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            openedAppSettingsForStorage = false
+            Toast.makeText(this, "Could not open Settings", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun openWhatsAppSafPicker() {
@@ -400,21 +468,39 @@ class StatusActivity : AppCompatActivity() {
                 "WhatsApp Business/Media/.Statuses",
                 "Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses"
             )
+            val multiAccountRoots = listOf(
+                "WhatsApp/accounts",
+                "Android/media/com.whatsapp/WhatsApp/accounts",
+                "WhatsApp Business/accounts",
+                "Android/media/com.whatsapp.w4b/WhatsApp Business/accounts"
+            )
+            val statusDirs = mutableListOf<File>()
             for (root in roots) {
                 for (rel in relativePaths) {
                     val dir = File(root, rel)
-                    if (!dir.isDirectory) continue
-                    for (file in dir.listFiles() ?: emptyArray()) {
-                        if (!file.isFile || !isStatusFile(file.name)) continue
-                        val prev = byName[file.name]
-                        if (prev == null || file.lastModified() > prev.lastModified) {
-                            byName[file.name] = StatusItem(
-                                name = file.name,
-                                lastModified = file.lastModified(),
-                                isVideo = isVideo(file.name),
-                                file = file
-                            )
-                        }
+                    if (dir.isDirectory) statusDirs.add(dir)
+                }
+                for (accRel in multiAccountRoots) {
+                    val accountsRoot = File(root, accRel)
+                    if (!accountsRoot.isDirectory) continue
+                    for (accChild in accountsRoot.listFiles() ?: emptyArray()) {
+                        if (!accChild.isDirectory) continue
+                        val accStatuses = File(accChild, "Media/.Statuses")
+                        if (accStatuses.isDirectory) statusDirs.add(accStatuses)
+                    }
+                }
+            }
+            for (dir in statusDirs) {
+                for (file in dir.listFiles() ?: emptyArray()) {
+                    if (!file.isFile || !isStatusFile(file.name)) continue
+                    val prev = byName[file.name]
+                    if (prev == null || file.lastModified() > prev.lastModified) {
+                        byName[file.name] = StatusItem(
+                            name = file.name,
+                            lastModified = file.lastModified(),
+                            isVideo = isVideo(file.name),
+                            file = file
+                        )
                     }
                 }
             }
@@ -479,30 +565,36 @@ class StatusActivity : AppCompatActivity() {
 
                 val totalEmpty = allImages.isEmpty() && allVideos.isEmpty()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    if (totalEmpty && !hasAllFilesAccess() && noSafYet) {
-                        // Snaptube-style: "All files access" first, SAF folder picker as fallback.
-                        grantBtnAllFilesMode = true
+                    val hasAllFiles = hasAllFilesAccess()
+                    if (hasAllFiles) {
+                        // All files access is already granted — never prompt for SAF!
+                        grantBtnMode = GrantMode.NONE
+                        grantBtn.visibility = View.GONE
+                        safBtn.visibility = View.GONE
+                        if (totalEmpty) {
+                            emptyView.text = getString(R.string.status_empty)
+                        }
+                    } else if (totalEmpty) {
+                        // Need permission on Android 11+: request All files access.
+                        // Hide SAF fallback on Android 13+ (API 33+) where DocumentsUI
+                        // blocks selecting Android/media/... folders.
+                        grantBtnMode = GrantMode.ALL_FILES
                         grantBtn.text = "Allow all files access"
                         grantBtn.visibility = View.VISIBLE
-                        safBtn.visibility = View.VISIBLE
-                        emptyView.text = "WhatsApp statuses need file access. Allow all files access in Settings (one toggle), or pick the .Statuses folder instead."
-                    } else if (totalEmpty) {
-                        grantBtnAllFilesMode = false
-                        grantBtn.text = "Grant WhatsApp Folder Access"
-                        grantBtn.visibility = View.VISIBLE
-                        safBtn.visibility = View.GONE
-                        emptyView.text = if (noSafYet) {
-                            "Tap the button above and select \"Use this folder\" on WhatsApp's .Statuses folder (one-time Android 11+ permission)."
+                        val safAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                        safBtn.visibility = if (safAllowed && noSafYet) View.VISIBLE else View.GONE
+                        emptyView.text = if (safAllowed && noSafYet) {
+                            "WhatsApp statuses need file access. Allow all files access in Settings (one toggle), or pick the .Statuses folder instead."
                         } else {
-                            getString(R.string.status_empty)
+                            "WhatsApp statuses need file access. Tap below and turn on \"All files access\" in Settings (one toggle)."
                         }
                     } else {
-                        grantBtnAllFilesMode = false
+                        grantBtnMode = GrantMode.NONE
                         grantBtn.visibility = View.GONE
                         safBtn.visibility = View.GONE
                     }
                 } else {
-                    grantBtnAllFilesMode = false
+                    grantBtnMode = GrantMode.NONE
                     grantBtn.visibility = View.GONE
                     safBtn.visibility = View.GONE
                     if (totalEmpty) {
