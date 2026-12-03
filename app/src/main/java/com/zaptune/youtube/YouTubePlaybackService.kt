@@ -1601,11 +1601,14 @@ class YouTubePlaybackService : MediaSessionService() {
             .setArtworkUri(info.thumbnailUrl.takeIf { it.startsWith("http") }?.let { Uri.parse(it) })
             .build()
 
+        val isLiveStream = info.isLive || info.durationSec <= 0L
+
         // 0) Pure Audio-Only Single Source (instant ~50ms startup from pre-buffered SimpleCache
         //    with ZERO video header probes when in Audio-Only / screen-off mode):
-        val videoStream = info.pickVideoStream(selectedHeight)
-        val audioStream = info.bestAudio(selectedAudioTrackId)
-        if (isEffectivelyAudioOnly() && StreamMode.AUDIO_ONLY !in attemptedModes && audioStream != null) {
+        //    Skipped for live streams — live streams must play via HLS (where audio-only disables C.TRACK_TYPE_VIDEO).
+        val videoStream = if (isLiveStream) null else info.pickVideoStream(selectedHeight)
+        val audioStream = if (isLiveStream) null else info.bestAudio(selectedAudioTrackId)
+        if (!isLiveStream && isEffectivelyAudioOnly() && StreamMode.AUDIO_ONLY !in attemptedModes && audioStream != null) {
             attemptedModes.add(StreamMode.AUDIO_ONLY)
             currentStreamMode = StreamMode.AUDIO_ONLY
             preparedVideoHeight = null
@@ -1626,7 +1629,7 @@ class YouTubePlaybackService : MediaSessionService() {
         // 1) Direct Adaptive Merge FIRST (exact chosen 144p-2160p video + original-language M4A audio):
         // Deterministic quality switching (~0.3s), zero ABR downgrade, true 1440p/4K VP9,
         // and zero video bytes downloaded in Audio-Only mode.
-        if (StreamMode.ADAPTIVE_MERGE !in attemptedModes && videoStream != null && audioStream != null) {
+        if (!isLiveStream && StreamMode.ADAPTIVE_MERGE !in attemptedModes && videoStream != null && audioStream != null) {
             attemptedModes.add(StreamMode.ADAPTIVE_MERGE)
             currentStreamMode = StreamMode.ADAPTIVE_MERGE
             preparedVideoHeight = videoStream.height.takeIf { it > 0 }?.let { normalizeQualityHeight(it) }
@@ -1649,8 +1652,6 @@ class YouTubePlaybackService : MediaSessionService() {
             p.prepare()
             return true
         }
-
-        val isLiveStream = info.isLive || info.durationSec <= 0L
 
         // 2) Exact Per-Resolution HLS Variant SECOND (e.g. web_safari 144p-1080p muxed HLS on VPN):
         // Hands ExoPlayer ONLY the chosen resolution's .m3u8 playlist (in the original/chosen audio
@@ -1707,9 +1708,9 @@ class YouTubePlaybackService : MediaSessionService() {
             return true
         }
 
-        // 4) Muxed single-file MP4 last-resort fallback
-        val muxed = info.pickMuxedStream(selectedHeight)
-        if (StreamMode.MUXED !in attemptedModes && muxed != null) {
+        // 4) Muxed single-file MP4 last-resort fallback (not for live HLS streams)
+        val muxed = if (isLiveStream) null else info.pickMuxedStream(selectedHeight)
+        if (!isLiveStream && StreamMode.MUXED !in attemptedModes && muxed != null) {
             attemptedModes.add(StreamMode.MUXED)
             currentStreamMode = StreamMode.MUXED
             preparedVideoHeight = muxed.height.takeIf { it > 0 }?.let { normalizeQualityHeight(it) }

@@ -1836,6 +1836,10 @@ object YouTubeInnerTube {
                 "WEB_CREATOR" -> if (authHeaders != null) {
                     val creatorRoot = requestWebCreatorPlayer(videoId, visitorData, effectiveSts, authHeaders, cfg)
                     if (creatorRoot != null) {
+                        if (isLivePlayerRoot(creatorRoot)) {
+                            Log.d(TAG, "Live stream detected on WEB_CREATOR ($videoId); jumping to HLS client")
+                            break
+                        }
                         val verified = tryPotProtectedAdaptiveClient(
                             context = context,
                             videoId = videoId,
@@ -1857,6 +1861,10 @@ object YouTubeInnerTube {
                 "MWEB" -> if (authHeaders != null) {
                     val mwebRoot = requestMwebPlayer(videoId, visitorData, effectiveSts, authHeaders, cfg)
                     if (mwebRoot != null) {
+                        if (isLivePlayerRoot(mwebRoot)) {
+                            Log.d(TAG, "Live stream detected on MWEB ($videoId); jumping to HLS client")
+                            break
+                        }
                         val verified = tryPotProtectedAdaptiveClient(
                             context = context,
                             videoId = videoId,
@@ -1895,6 +1903,16 @@ object YouTubeInnerTube {
                             authHeaders = authHeaders,
                             sourceClient = "TV_SAMSUNG"
                         )
+                        if (isLivePlayerRoot(tvRoot)) {
+                            val liveInfo = parsed.info
+                            if (liveInfo != null &&
+                                (liveInfo.hlsVariants.isNotEmpty() || !liveInfo.hlsUrl.isNullOrBlank())
+                            ) {
+                                return parsed
+                            }
+                            Log.d(TAG, "Live stream on TV_SAMSUNG has no HLS ($videoId); jumping to WEB_SAFARI HLS")
+                            break
+                        }
                         if (parsed.info != null &&
                             parsed.info.videoStreams.isNotEmpty() &&
                             parsed.info.audioStreams.isNotEmpty()
@@ -1922,6 +1940,16 @@ object YouTubeInnerTube {
                             authHeaders = authHeaders,
                             sourceClient = "TV_API"
                         )
+                        if (isLivePlayerRoot(tvApiRoot)) {
+                            val liveInfo = parsed.info
+                            if (liveInfo != null &&
+                                (liveInfo.hlsVariants.isNotEmpty() || !liveInfo.hlsUrl.isNullOrBlank())
+                            ) {
+                                return parsed
+                            }
+                            Log.d(TAG, "Live stream on TV_API has no HLS ($videoId); jumping to WEB_SAFARI HLS")
+                            break
+                        }
                         if (parsed.info != null &&
                             parsed.info.videoStreams.isNotEmpty() &&
                             parsed.info.audioStreams.isNotEmpty()
@@ -1938,6 +1966,10 @@ object YouTubeInnerTube {
                 "WEB_REMIX" -> if (authHeaders != null) {
                     val remixRoot = requestWebRemixPlayer(videoId, visitorData, effectiveSts, authHeaders, cfg)
                     if (remixRoot != null) {
+                        if (isLivePlayerRoot(remixRoot)) {
+                            Log.d(TAG, "Live stream detected on WEB_REMIX ($videoId); jumping to HLS client")
+                            break
+                        }
                         val verified = tryPotProtectedAdaptiveClient(
                             context = context,
                             videoId = videoId,
@@ -2641,6 +2673,19 @@ object YouTubeInnerTube {
         val rawN: String?
     )
 
+    private fun isLivePlayerRoot(root: JSONObject): Boolean {
+        val details = root.optJSONObject("videoDetails") ?: return false
+        val durationSec = details.optString("lengthSeconds").toLongOrNull() ?: 0L
+        return details.optBoolean("isLive", false) ||
+            (details.optBoolean("isLiveContent", false) && durationSec <= 0L)
+    }
+
+    private fun isLiveSegmentedFormatUrl(url: String): Boolean =
+        url.contains("source=yt_live_broadcast") ||
+            url.contains("source=yt_premiere_broadcast") ||
+            url.contains("live=1") ||
+            url.contains("noclen=1")
+
     private fun parseDecryptedPlayerRoot(
         videoId: String,
         root: JSONObject,
@@ -2685,25 +2730,29 @@ object YouTubeInnerTube {
             }
         }
 
-        val decrypted = decryptStreamingDataObject(streamingData, poToken = poToken)
-        val videoStreams = decrypted?.videoStreams.orEmpty()
-        val audioStreams = decrypted?.audioStreams.orEmpty()
-        val muxedStreams = decrypted?.muxedStreams.orEmpty()
-
-        if (effectiveHlsUrl == null && hlsVariants.isEmpty() && muxedStreams.isEmpty() &&
-            (videoStreams.isEmpty() || audioStreams.isEmpty())
-        ) {
-            return ResolveResult(null, "No playable stream URLs after V8 decryption")
-        }
-
         val details = root.optJSONObject("videoDetails")
-        val title = extractPlayerTitle(root, details).ifBlank { "YouTube Video" }
-        val channel = extractPlayerChannel(root, details)
-        val channelId = details?.optString("channelId").orEmpty().takeIf { it.startsWith("UC") }.orEmpty()
         val durationSec = details?.optString("lengthSeconds")?.toLongOrNull() ?: 0L
         val isLive = details?.optBoolean("isLive", false) == true ||
             (details?.optBoolean("isLiveContent", false) == true && durationSec <= 0L) ||
             (effectiveHlsUrl != null && durationSec <= 0L)
+
+        // YouTube live adaptiveFormats are segmented DASH endpoints (`live=1&noclen=1`)
+        // that require &sq= sequence numbers and hang forever in ExoPlayer's ProgressiveMediaSource.
+        // Live streams must play via HLS (`hlsManifestUrl`), never progressive adaptive merge.
+        val decrypted = if (isLive) null else decryptStreamingDataObject(streamingData, poToken = poToken)
+        val videoStreams = decrypted?.videoStreams.orEmpty().filterNot { isLiveSegmentedFormatUrl(it.url) }
+        val audioStreams = decrypted?.audioStreams.orEmpty().filterNot { isLiveSegmentedFormatUrl(it.url) }
+        val muxedStreams = decrypted?.muxedStreams.orEmpty().filterNot { isLiveSegmentedFormatUrl(it.url) }
+
+        if (effectiveHlsUrl == null && hlsVariants.isEmpty() && muxedStreams.isEmpty() &&
+            (videoStreams.isEmpty() || audioStreams.isEmpty())
+        ) {
+            return ResolveResult(null, if (isLive) "No live HLS manifest returned" else "No playable stream URLs after V8 decryption")
+        }
+
+        val title = extractPlayerTitle(root, details).ifBlank { "YouTube Video" }
+        val channel = extractPlayerChannel(root, details)
+        val channelId = details?.optString("channelId").orEmpty().takeIf { it.startsWith("UC") }.orEmpty()
         val views = formatViews(details?.optString("viewCount")?.toLongOrNull())
         val publishDate = extractPlayerPublishDate(root)
         val description = details?.optString("shortDescription").orEmpty()
@@ -3251,14 +3300,25 @@ object YouTubeInnerTube {
         val captions = parseInnerTubeCaptions(root)
         val audioHints = extractOriginalAudioHints(streamingData, captions)
 
+        val details = root.optJSONObject("videoDetails")
+        val durationSec = details?.optString("lengthSeconds")?.toLongOrNull() ?: 0L
+        val rawHlsUrl = streamingData.optString("hlsManifestUrl").takeIf { it.startsWith("http") }
+        val isLive = details?.optBoolean("isLive", false) == true ||
+            (details?.optBoolean("isLiveContent", false) == true && durationSec <= 0L) ||
+            (rawHlsUrl != null && durationSec <= 0L)
+
         val videoStreams = mutableListOf<StreamFormat>()
         val audioStreams = mutableListOf<StreamFormat>()
         val muxedStreams = mutableListOf<StreamFormat>()
 
-        parseInnerTubeFormats(streamingData.optJSONArray("formats"), isMuxedDefault = true, videoStreams, audioStreams, muxedStreams)
-        parseInnerTubeFormats(streamingData.optJSONArray("adaptiveFormats"), isMuxedDefault = false, videoStreams, audioStreams, muxedStreams)
+        if (!isLive) {
+            parseInnerTubeFormats(streamingData.optJSONArray("formats"), isMuxedDefault = true, videoStreams, audioStreams, muxedStreams)
+            parseInnerTubeFormats(streamingData.optJSONArray("adaptiveFormats"), isMuxedDefault = false, videoStreams, audioStreams, muxedStreams)
+            videoStreams.removeAll { isLiveSegmentedFormatUrl(it.url) }
+            audioStreams.removeAll { isLiveSegmentedFormatUrl(it.url) }
+            muxedStreams.removeAll { isLiveSegmentedFormatUrl(it.url) }
+        }
 
-        val rawHlsUrl = streamingData.optString("hlsManifestUrl").takeIf { it.startsWith("http") }
         val effectiveHlsUrl: String? = rawHlsUrl
         var hlsVariants: List<StreamFormat> = emptyList()
         var hlsAudioTracks: List<HlsAudioTrack> = emptyList()
@@ -3282,14 +3342,9 @@ object YouTubeInnerTube {
             return ResolveResult(null, "No playable stream URLs")
         }
 
-        val details = root.optJSONObject("videoDetails")
         val title = extractPlayerTitle(root, details).ifBlank { "YouTube Video" }
         val channel = extractPlayerChannel(root, details)
         val channelId = details?.optString("channelId").orEmpty().takeIf { it.startsWith("UC") }.orEmpty()
-        val durationSec = details?.optString("lengthSeconds")?.toLongOrNull() ?: 0L
-        val isLive = details?.optBoolean("isLive", false) == true ||
-            (details?.optBoolean("isLiveContent", false) == true && durationSec <= 0L) ||
-            (effectiveHlsUrl != null && durationSec <= 0L)
         val views = formatViews(details?.optString("viewCount")?.toLongOrNull())
         val publishDate = extractPlayerPublishDate(root)
         val description = details?.optString("shortDescription").orEmpty()
@@ -3869,9 +3924,9 @@ object YouTubeInnerTube {
                     hlsUrl = hlsUrl,
                     hlsVariants = hlsVariants,
                     hlsAudioTracks = parsedHlsAudio,
-                    videoStreams = videoStreams,
-                    audioStreams = audioStreams,
-                    muxedStreams = muxedStreams,
+                    videoStreams = if (isLive) emptyList() else videoStreams.filterNot { isLiveSegmentedFormatUrl(it.url) },
+                    audioStreams = if (isLive) emptyList() else audioStreams.filterNot { isLiveSegmentedFormatUrl(it.url) },
+                    muxedStreams = if (isLive) emptyList() else muxedStreams.filterNot { isLiveSegmentedFormatUrl(it.url) },
                     userAgent = detectedUa,
                     captionTracks = captions,
                     sourceClient = "yt-dlp",
