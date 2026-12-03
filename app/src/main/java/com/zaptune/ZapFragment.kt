@@ -503,7 +503,11 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
         }
         val kind = LinkDetector.detect(url)
         val currentInput = linkInput.text?.toString()?.trim().orEmpty()
-        if (kind == LinkKind.UNKNOWN || url == dismissedClipboardUrl || url == currentInput) {
+        if (kind == LinkKind.UNKNOWN ||
+            !LinkDetector.isLikelyMediaUrl(url) ||
+            url == dismissedClipboardUrl ||
+            url == currentInput
+        ) {
             clipboardBanner.visibility = View.GONE
             return
         }
