@@ -85,7 +85,8 @@ class YouTubeActivity : AppCompatActivity() {
     private lateinit var recycler: RecyclerView
     private lateinit var loading: ProgressBar
     private lateinit var emptyView: TextView
-    private var skeletonPulseAnim: ObjectAnimator? = null
+    private var skeletonPulseAnim: ValueAnimator? = null
+    private var skeletonIsLarge: Boolean? = null
     private var loadedAvatarUrl: String? = null
     private var isFetchingAccountAvatar = false
     private var isOpeningPlaylist = false
@@ -352,7 +353,8 @@ class YouTubeActivity : AppCompatActivity() {
                 }
             },
             isQueueMode = { currentTab == Tab.QUEUE },
-            onChannelClick = { item -> openChannelForItem(item) }
+            onChannelClick = { item -> openChannelForItem(item) },
+            onAudioPlay = { item, pos -> onItemAudioTapped(item, pos) }
         )
         val layoutManager = LinearLayoutManager(this)
         recycler.layoutManager = layoutManager
@@ -648,13 +650,16 @@ class YouTubeActivity : AppCompatActivity() {
      * Full-width 16:9 YouTube-style cards on Home / Topic / Subscriptions / Music feeds;
      * compact side-by-side rows for Search, Playlists, Watch Later, Saved, History & Queue.
      */
-    private fun syncCardStyleForCurrentView() {
-        val useLarge = currentTab == Tab.EXPLORE &&
+    private fun shouldUseLargeCards(): Boolean {
+        return currentTab == Tab.EXPLORE &&
             openPlaylist == null &&
             currentQuery.isNullOrBlank() &&
             signedInFeedMode != SignedInFeedMode.WATCH_LATER &&
             currentFilter != YouTubeInnerTube.SearchFilter.PLAYLISTS
-        adapter.setLargeCardMode(useLarge)
+    }
+
+    private fun syncCardStyleForCurrentView() {
+        adapter.setLargeCardMode(shouldUseLargeCards())
     }
 
     private fun setupPullToRefresh() {
@@ -812,93 +817,207 @@ class YouTubeActivity : AppCompatActivity() {
         }
     }
 
-    private fun buildSkeletonRows() {
+    private fun buildSkeletonRows(largeCards: Boolean) {
         val dp = resources.displayMetrics.density
         fun d(v: Int) = (v * dp).toInt()
+        fun block(colorHex: String, radiusDp: Float) = GradientDrawable().apply {
+            setColor(Color.parseColor(colorHex))
+            cornerRadius = radiusDp * dp
+        }
         skeletonList.removeAllViews()
-        repeat(6) {
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(d(10), d(10), d(10), d(10))
-                setBackgroundResource(R.drawable.card_bg)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = d(10) }
+        skeletonIsLarge = largeCards
+        if (largeCards) {
+            val contentWidthPx = (resources.displayMetrics.widthPixels - d(24)).coerceAtLeast(d(280))
+            val thumbHeightPx = (contentWidthPx * 9) / 16
+            repeat(3) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setBackgroundResource(R.drawable.card_bg)
+                    setPadding(0, 0, 0, d(10))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = d(14) }
+                }
+                val thumb = View(this).apply {
+                    background = block("#212338", 10f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        thumbHeightPx
+                    )
+                }
+                val body = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(d(12), d(10), d(12), 0)
+                }
+                val infoRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                }
+                val avatar = View(this).apply {
+                    background = block("#2A2D45", 20f)
+                    layoutParams = LinearLayout.LayoutParams(d(38), d(38)).apply {
+                        marginEnd = d(10)
+                    }
+                }
+                val textCol = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                val title1 = View(this).apply {
+                    background = block("#2B2E48", 5f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        d(13)
+                    ).apply { topMargin = d(2) }
+                }
+                val title2 = View(this).apply {
+                    background = block("#252840", 5f)
+                    layoutParams = LinearLayout.LayoutParams(d(180), d(12)).apply {
+                        topMargin = d(7)
+                    }
+                }
+                val metaLine = View(this).apply {
+                    background = block("#1F2238", 4f)
+                    layoutParams = LinearLayout.LayoutParams(d(130), d(10)).apply {
+                        topMargin = d(7)
+                    }
+                }
+                textCol.addView(title1)
+                textCol.addView(title2)
+                textCol.addView(metaLine)
+                infoRow.addView(avatar)
+                infoRow.addView(textCol)
+
+                val pillsRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = d(10) }
+                }
+                listOf(d(66), d(74), d(68)).forEach { w ->
+                    pillsRow.addView(View(this).apply {
+                        background = block("#23253B", 14f)
+                        layoutParams = LinearLayout.LayoutParams(w, d(26)).apply {
+                            marginEnd = d(8)
+                        }
+                    })
+                }
+                body.addView(infoRow)
+                body.addView(pillsRow)
+                card.addView(thumb)
+                card.addView(body)
+                skeletonList.addView(card)
             }
-            val thumb = View(this).apply {
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#24263B"))
-                    cornerRadius = 8 * dp
+        } else {
+            repeat(6) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(d(8), d(8), d(8), d(8))
+                    setBackgroundResource(R.drawable.card_bg)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = d(10) }
                 }
-                layoutParams = LinearLayout.LayoutParams(d(120), d(68)).apply {
-                    marginEnd = d(12)
+                val thumb = View(this).apply {
+                    background = block("#24263B", 8f)
+                    layoutParams = LinearLayout.LayoutParams(d(120), d(68)).apply {
+                        marginEnd = d(10)
+                    }
                 }
+                val textCol = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                val line1 = View(this).apply {
+                    background = block("#2B2E48", 5f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        d(13)
+                    ).apply { topMargin = d(2) }
+                }
+                val line2 = View(this).apply {
+                    background = block("#24263B", 5f)
+                    layoutParams = LinearLayout.LayoutParams(d(135), d(10)).apply {
+                        topMargin = d(7)
+                    }
+                }
+                val pillsRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = d(8) }
+                }
+                listOf(d(52), d(58), d(50)).forEach { w ->
+                    pillsRow.addView(View(this).apply {
+                        background = block("#212338", 12f)
+                        layoutParams = LinearLayout.LayoutParams(w, d(22)).apply {
+                            marginEnd = d(6)
+                        }
+                    })
+                }
+                textCol.addView(line1)
+                textCol.addView(line2)
+                textCol.addView(pillsRow)
+                card.addView(thumb)
+                card.addView(textCol)
+                skeletonList.addView(card)
             }
-            val textCol = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-            val line1 = View(this).apply {
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#2A2D45"))
-                    cornerRadius = 5 * dp
-                }
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    d(13)
-                ).apply { topMargin = d(4) }
-            }
-            val line2 = View(this).apply {
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#24263B"))
-                    cornerRadius = 5 * dp
-                }
-                layoutParams = LinearLayout.LayoutParams(d(150), d(11)).apply {
-                    topMargin = d(8)
-                }
-            }
-            val line3 = View(this).apply {
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#1E2034"))
-                    cornerRadius = 4 * dp
-                }
-                layoutParams = LinearLayout.LayoutParams(d(100), d(9)).apply {
-                    topMargin = d(8)
-                }
-            }
-            textCol.addView(line1)
-            textCol.addView(line2)
-            textCol.addView(line3)
-            card.addView(thumb)
-            card.addView(textCol)
-            skeletonList.addView(card)
         }
     }
 
-    private fun setPlaylistSkeletonVisible(visible: Boolean) {
+    private fun setFeedSkeletonVisible(visible: Boolean, largeCards: Boolean = false) {
         if (!::skeletonList.isInitialized) return
         if (visible) {
-            if (skeletonList.childCount == 0) {
-                buildSkeletonRows()
+            if (skeletonList.childCount == 0 || skeletonIsLarge != largeCards) {
+                buildSkeletonRows(largeCards)
             }
+            recycler.animate().cancel()
             recycler.visibility = View.INVISIBLE
             loading.visibility = View.GONE
             emptyView.visibility = View.GONE
             skeletonList.visibility = View.VISIBLE
             skeletonPulseAnim?.cancel()
-            skeletonPulseAnim = ObjectAnimator.ofFloat(skeletonList, View.ALPHA, 0.42f, 0.92f).apply {
-                duration = 700L
-                repeatMode = ValueAnimator.REVERSE
+            // Smooth staggered shimmer wave gliding top-to-bottom (YouTube-style, zero allocations)
+            skeletonPulseAnim = ValueAnimator.ofFloat(0f, (2.0 * Math.PI).toFloat()).apply {
+                duration = 1150L
+                interpolator = android.view.animation.LinearInterpolator()
                 repeatCount = ValueAnimator.INFINITE
+                addUpdateListener { anim ->
+                    val phase = anim.animatedValue as Float
+                    val count = skeletonList.childCount
+                    for (i in 0 until count) {
+                        val wave = (0.5f + 0.5f * kotlin.math.sin((phase - i * 0.72f).toDouble()).toFloat())
+                        skeletonList.getChildAt(i)?.alpha = 0.40f + 0.54f * wave
+                    }
+                }
                 start()
             }
         } else {
+            val wasVisible = skeletonList.visibility == View.VISIBLE
             skeletonPulseAnim?.cancel()
             skeletonPulseAnim = null
-            skeletonList.alpha = 1f
+            for (i in 0 until skeletonList.childCount) {
+                skeletonList.getChildAt(i)?.alpha = 1f
+            }
             skeletonList.visibility = View.GONE
-            recycler.visibility = View.VISIBLE
+            if (wasVisible) {
+                recycler.alpha = 0f
+                recycler.visibility = View.VISIBLE
+                recycler.animate().alpha(1f).setDuration(140L).start()
+            } else {
+                recycler.alpha = 1f
+                recycler.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun setPlaylistSkeletonVisible(visible: Boolean) {
+        setFeedSkeletonVisible(visible, largeCards = false)
+        if (::syncProgress.isInitialized) {
+            syncProgress.visibility = if (visible) View.VISIBLE else View.GONE
         }
     }
 
@@ -1264,6 +1383,7 @@ class YouTubeActivity : AppCompatActivity() {
                 lastExploreItems = page.items.toMutableList()
                 exploreContinuation = page.continuationToken
                 showItems(page.items, "No results for \"$query\"")
+                recycler.scrollToPosition(0)
             }
         }
     }
@@ -1679,6 +1799,28 @@ class YouTubeActivity : AppCompatActivity() {
         openPlayerScreen()
     }
 
+    private fun onItemAudioTapped(item: YtItem, pos: Int) {
+        if (item.isPlaylist) return
+        val pl = openPlaylist
+        if (pl != null) {
+            YouTubePlaybackService.withService(this) { svc ->
+                svc.playQueue(pl.items, startIndex = pos, audioOnly = true)
+            }
+        } else if (currentTab == Tab.QUEUE) {
+            val q = YouTubePlaybackService.currentState.queue
+            if (pos in q.indices) {
+                YouTubePlaybackService.withService(this) { svc ->
+                    svc.playQueue(q, startIndex = pos, audioOnly = true)
+                }
+            }
+        } else {
+            YouTubePlaybackService.withService(this) { svc ->
+                svc.playItem(item, audioOnly = true)
+            }
+        }
+        Toast.makeText(this, "🎧 Playing in Audio Mode", Toast.LENGTH_SHORT).show()
+    }
+
     private fun openChannelForItem(item: YtItem) {
         if (item.channelId.isBlank()) return
         startActivity(
@@ -1728,11 +1870,22 @@ class YouTubeActivity : AppCompatActivity() {
     }
 
     private fun setLoading(busy: Boolean) {
-        loading.visibility = if (busy) View.VISIBLE else View.GONE
+        loading.visibility = View.GONE
         if (busy) {
+            showCollapsibleHeader(animate = false)
+            if (::syncProgress.isInitialized) {
+                syncProgress.visibility = View.VISIBLE
+            }
+            setFeedSkeletonVisible(true, largeCards = shouldUseLargeCards())
             emptyView.visibility = View.GONE
-        } else if (::swipeRefresh.isInitialized && swipeRefresh.isRefreshing) {
-            swipeRefresh.isRefreshing = false
+        } else {
+            if (::syncProgress.isInitialized) {
+                syncProgress.visibility = View.GONE
+            }
+            setFeedSkeletonVisible(false)
+            if (::swipeRefresh.isInitialized && swipeRefresh.isRefreshing) {
+                swipeRefresh.isRefreshing = false
+            }
         }
     }
 

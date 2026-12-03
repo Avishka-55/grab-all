@@ -136,6 +136,20 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/itemAudio"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/yt_chip_bg"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="🎧 Audio"
+                android:textColor="@color/zaptune_text"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/itemQueue"
                 android:layout_width="wrap_content"
                 android:layout_height="28dp"
