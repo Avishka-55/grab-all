@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modern More & Supported Platforms Hub: YouTube/Status launchers, Share/Paste guide, and 1,755+ platforms. -->
+<!-- Fast, flat Explore & More hub (~30 views, zero nested layout_weight passes for instant 60fps launch). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -30,9 +30,8 @@
             android:textStyle="bold" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
@@ -60,8 +59,7 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:clipToPadding="false"
         android:overScrollMode="never"
         android:scrollbars="none">
@@ -98,18 +96,13 @@
                 android:orientation="horizontal"
                 android:padding="13dp">
 
-                <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/more_icon_badge_bg">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="YouTube"
-                        android:src="@drawable/ic_site_youtube" />
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/more_icon_badge_bg"
+                    android:contentDescription="YouTube"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_site_youtube" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -118,34 +111,13 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="YouTube"
-                            android:textColor="@color/zaptune_text"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="7dp"
-                            android:background="@drawable/more_step_pill_bg"
-                            android:paddingStart="7dp"
-                            android:paddingTop="1dp"
-                            android:paddingEnd="7dp"
-                            android:paddingBottom="1dp"
-                            android:text="Ad-Free"
-                            android:textColor="@color/zaptune_orange"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                        android:text="YouTube  •  Ad-Free"
+                        android:textColor="@color/zaptune_text"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -178,18 +150,13 @@
                 android:orientation="horizontal"
                 android:padding="13dp">
 
-                <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/more_icon_badge_bg">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text="🌐"
-                        android:textSize="20sp" />
-                </FrameLayout>
+                <TextView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/more_icon_badge_bg"
+                    android:gravity="center"
+                    android:text="🌐"
+                    android:textSize="19sp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -237,18 +204,13 @@
                 android:orientation="horizontal"
                 android:padding="13dp">
 
-                <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/more_icon_badge_bg">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="WhatsApp Status"
-                        android:src="@drawable/ic_site_whatsapp" />
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/more_icon_badge_bg"
+                    android:contentDescription="WhatsApp Status"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_site_whatsapp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -287,7 +249,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="20dp"
                 android:letterSpacing="0.08"
                 android:text="DOWNLOAD FROM ANY APP"
                 android:textColor="#8E93AD"
@@ -341,70 +303,18 @@
                     android:textColor="#D5D9EA"
                     android:textSize="12sp" />
 
-                <!-- 3-Step Visual Flow -->
-                <LinearLayout
+                <!-- Crisp 3-Step Flow Strip (single flat pill, zero extra weight passes) -->
+                <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="28dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/more_step_pill_bg"
-                        android:gravity="center"
-                        android:singleLine="true"
-                        android:text="1. Tap Share"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="5dp"
-                        android:paddingEnd="5dp"
-                        android:text="→"
-                        android:textColor="@color/zaptune_orange"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="28dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/more_step_pill_bg"
-                        android:gravity="center"
-                        android:singleLine="true"
-                        android:text="2. ZapTune"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="5dp"
-                        android:paddingEnd="5dp"
-                        android:text="→"
-                        android:textColor="@color/zaptune_orange"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="28dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/more_step_pill_bg"
-                        android:gravity="center"
-                        android:singleLine="true"
-                        android:text="3. Save / Play"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:layout_height="30dp"
+                    android:layout_marginTop="11dp"
+                    android:background="@drawable/more_step_pill_bg"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="1. Tap Share   →   2. Pick ZapTune   →   3. Save / Play"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Secondary Card: Copy & Paste Link -->
@@ -459,11 +369,11 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- SECTION 3: SUPPORTED PLATFORMS (3x3 Modern Grid — No Broken WebViews) -->
+            <!-- SECTION 3: SUPPORTED PLATFORMS (Flat 3x3 Single-TextView Grid) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -499,97 +409,52 @@
                 android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
-                <LinearLayout
+                <TextView
                     android:id="@+id/platYouTube"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
+                    android:singleLine="true"
+                    android:text="YouTube"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_marginEnd="6dp"
-                        android:contentDescription="YouTube"
-                        android:src="@drawable/ic_site_youtube" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="YouTube"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
                     android:id="@+id/platTikTok"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
+                    android:singleLine="true"
+                    android:text="TikTok"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_marginEnd="6dp"
-                        android:contentDescription="TikTok"
-                        android:src="@drawable/ic_site_tiktok" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="TikTok"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
                     android:id="@+id/platInstagram"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_marginEnd="6dp"
-                        android:contentDescription="Instagram"
-                        android:src="@drawable/ic_site_instagram" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="Instagram"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:singleLine="true"
+                    android:text="Instagram"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Row 2: Facebook · X · Reddit -->
@@ -599,100 +464,52 @@
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <LinearLayout
+                <TextView
                     android:id="@+id/platFacebook"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
+                    android:singleLine="true"
+                    android:text="Facebook"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_marginEnd="6dp"
-                        android:contentDescription="Facebook"
-                        android:src="@drawable/ic_site_facebook" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="Facebook"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
                     android:id="@+id/platX"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
+                    android:singleLine="true"
+                    android:text="𝕏  Twitter"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:text="𝕏"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="Twitter"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
                     android:id="@+id/platReddit"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:text="●"
-                        android:textColor="#FF4500"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="Reddit"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:singleLine="true"
+                    android:text="Reddit"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Row 3: Twitch · SoundCloud · Vimeo -->
@@ -702,100 +519,52 @@
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <LinearLayout
+                <TextView
                     android:id="@+id/platTwitch"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
+                    android:singleLine="true"
+                    android:text="Twitch"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:text="●"
-                        android:textColor="#9146FF"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="Twitch"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
                     android:id="@+id/platSoundCloud"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="6dp"
-                    android:paddingEnd="6dp">
+                    android:singleLine="true"
+                    android:text="SoundCloud"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:text="●"
-                        android:textColor="#FF5500"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="SoundCloud"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
                     android:id="@+id/platVimeo"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_weight="1"
                     android:background="@drawable/more_platform_chip_bg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
-                        android:text="●"
-                        android:textColor="#1AB7EA"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="Vimeo"
-                        android:textColor="@color/zaptune_text"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:singleLine="true"
+                    android:text="Vimeo"
+                    android:textColor="@color/zaptune_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
@@ -805,6 +574,7 @@
                 android:layout_marginTop="14dp"
                 android:gravity="center"
                 android:lineSpacingExtra="2dp"
+                android:text="Plus Dailymotion, Pinterest, LinkedIn &amp; 1,746+ more sites via Share or Paste"
                 android:textColor="@color/zaptune_tab_text"
                 android:textSize="11.5sp" />
 

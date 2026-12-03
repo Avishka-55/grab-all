@@ -7,6 +7,9 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -16,8 +19,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.zaptune.youtube.YouTubeActivity
-import java.text.NumberFormat
-import java.util.Locale
 
 /**
  * Modern Explore & More hub:
@@ -61,31 +62,34 @@ class SitesActivity : AppCompatActivity() {
         findViewById<View>(R.id.morePasteLinkBtn).setOnClickListener(goToSearch)
 
         // Section 3: Supported Platforms grid (YouTube opens directly; others show clean Share/Paste guide)
-        findViewById<View>(R.id.platYouTube).setOnClickListener {
+        fun stylePlatformChip(viewId: Int, dotColorHex: String, label: String): View {
+            val tv = findViewById<TextView>(viewId)
+            tv.text = SpannableStringBuilder("●  $label").apply {
+                setSpan(ForegroundColorSpan(Color.parseColor(dotColorHex)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            return tv
+        }
+
+        stylePlatformChip(R.id.platYouTube, "#FF2E2E", "YouTube").setOnClickListener {
             openWithTransition(Intent(this, YouTubeActivity::class.java))
         }
         val sharePlatforms = listOf(
-            R.id.platTikTok to "TikTok",
-            R.id.platInstagram to "Instagram",
-            R.id.platFacebook to "Facebook",
-            R.id.platX to "X (Twitter)",
-            R.id.platReddit to "Reddit",
-            R.id.platTwitch to "Twitch",
-            R.id.platSoundCloud to "SoundCloud",
-            R.id.platVimeo to "Vimeo"
+            Triple(R.id.platTikTok, "#25F4EE", "TikTok"),
+            Triple(R.id.platInstagram, "#E1306C", "Instagram"),
+            Triple(R.id.platFacebook, "#1877F2", "Facebook"),
+            Triple(R.id.platReddit, "#FF4500", "Reddit"),
+            Triple(R.id.platTwitch, "#9146FF", "Twitch"),
+            Triple(R.id.platSoundCloud, "#FF5500", "SoundCloud"),
+            Triple(R.id.platVimeo, "#1AB7EA", "Vimeo")
         )
-        for ((viewId, platformName) in sharePlatforms) {
-            findViewById<View>(viewId).setOnClickListener {
+        for ((viewId, dotHex, platformName) in sharePlatforms) {
+            stylePlatformChip(viewId, dotHex, platformName).setOnClickListener {
                 showPlatformGuideSheet(platformName)
             }
         }
-
-        val nf = NumberFormat.getIntegerInstance(Locale.US)
-        findViewById<TextView>(R.id.sitesCountBadge).text =
-            "${nf.format(TOTAL_EXTRACTORS)} sites"
-        val remaining = TOTAL_EXTRACTORS - FEATURED_PLATFORM_COUNT
-        findViewById<TextView>(R.id.sitesMore).text =
-            "Plus Dailymotion, Pinterest, LinkedIn & ${nf.format(remaining)}+ more sites via Share or Paste"
+        findViewById<View>(R.id.platX).setOnClickListener {
+            showPlatformGuideSheet("X (Twitter)")
+        }
     }
 
     private fun openWithTransition(intent: Intent) {
