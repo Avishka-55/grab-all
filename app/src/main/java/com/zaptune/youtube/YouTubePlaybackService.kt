@@ -175,6 +175,7 @@ class YouTubePlaybackService : MediaSessionService() {
     private var streamReachedReady = false
     private var pendingSeekPositionMs: Long? = null
     private var autoRecoveryAttempts = 0
+    private var playingSinceMs = 0L
     private var lastPlaybackDiagnostic: String? = null
 
     // Background pre-resolved streams (up to 2 upcoming queue tracks, 15m TTL)
@@ -191,6 +192,12 @@ class YouTubePlaybackService : MediaSessionService() {
         override fun run() {
             val p = player ?: return
             if (!p.isPlaying) return
+            if (autoRecoveryAttempts > 0 &&
+                playingSinceMs > 0L &&
+                (System.currentTimeMillis() - playingSinceMs) >= 30_000L
+            ) {
+                autoRecoveryAttempts = 0
+            }
             if (YouTubeStore.isSponsorBlockEnabled(this@YouTubePlaybackService) &&
                 sponsorSegments.isNotEmpty()
             ) {
@@ -393,8 +400,12 @@ class YouTubePlaybackService : MediaSessionService() {
                         if (isPlaying) {
                             com.zaptune.PlayerService.stopAndClear(applicationContext)
                             currentTrackStartedPlaying = true
+                            if (playingSinceMs == 0L) {
+                                playingSinceMs = System.currentTimeMillis()
+                            }
                             startSponsorTicker()
                         } else {
+                            playingSinceMs = 0L
                             stopSponsorTicker()
                             saveCurrentProgress()
                         }
@@ -453,16 +464,37 @@ class YouTubePlaybackService : MediaSessionService() {
 
                     override fun onPlayerError(error: PlaybackException) {
                         Log.e(TAG, "ExoPlayer error ($currentStreamMode): ${error.message}", error)
+                        playingSinceMs = 0L
+                        // Official ExoPlayer live-stream catch-up: if network stall pushed us
+                        // behind the live window, jump right back to the live edge without
+                        // tearing down or re-resolving InnerTube.
+                        if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                            val p = player
+                            if (p != null) {
+                                Log.w(TAG, "Behind live window — seeking to live edge")
+                                p.seekToDefaultPosition()
+                                p.prepare()
+                                broadcastState()
+                                return
+                            }
+                        }
                         // Automatically cascade through alternative stream modes
                         // (HLS -> Adaptive Merge -> Muxed) before surfacing an error.
                         // Preserve any deferred seek or active playback position safely.
                         val info = currentStreamInfo
-                        val pos = pendingSeekPositionMs
-                            ?: if (currentTrackStartedPlaying || streamReachedReady) {
-                                player?.currentPosition?.coerceAtLeast(0L) ?: 0L
-                            } else {
-                                0L
-                            }
+                        val isLive = info?.isLive == true ||
+                            (info != null && info.durationSec <= 0L) ||
+                            player?.isCurrentMediaItemLive == true
+                        val pos = if (isLive) {
+                            0L
+                        } else {
+                            pendingSeekPositionMs
+                                ?: if (currentTrackStartedPlaying || streamReachedReady) {
+                                    player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+                                } else {
+                                    0L
+                                }
+                        }
                         val recoverable = error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
                             error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
                             error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
@@ -1231,6 +1263,7 @@ class YouTubePlaybackService : MediaSessionService() {
         val gen = ++loadGeneration
         currentTrackStartedPlaying = false
         streamReachedReady = false
+        playingSinceMs = 0L
         pendingSeekPositionMs = null
         if (resetRecoveryCounter) {
             autoRecoveryAttempts = 0
@@ -1395,7 +1428,9 @@ class YouTubePlaybackService : MediaSessionService() {
         } else {
             YouTubeStore.getSavedPosition(applicationContext, item.id)
         }
+        val isLiveStream = info.isLive || info.durationSec <= 0L
         val resumePos = when {
+            isLiveStream -> 0L
             overrideStartPositionMs != null -> {
                 val maxMs = (info.durationSec * 1000L - 2_000L).coerceAtLeast(0L)
                 if (maxMs > 0L) overrideStartPositionMs.coerceIn(0L, maxMs) else overrideStartPositionMs.coerceAtLeast(0L)
@@ -1615,9 +1650,14 @@ class YouTubePlaybackService : MediaSessionService() {
             return true
         }
 
+        val isLiveStream = info.isLive || info.durationSec <= 0L
+
         // 2) Exact Per-Resolution HLS Variant SECOND (e.g. web_safari 144p-1080p muxed HLS on VPN):
         // Hands ExoPlayer ONLY the chosen resolution's .m3u8 playlist (in the original/chosen audio
         // language) so it starts in HD (720p Auto) and switches immediately on tap without ABR!
+        // IMPORTANT: Never wrap HlsMediaSource in CacheDataSource/SimpleCache — SimpleCache keys
+        // purely by URI and ignores HTTP no-cache headers, which freezes live .m3u8 playlists on
+        // disk after the first poll and triggers PlaylistStuckException every ~15-20s!
         val hlsVariant = info.pickHlsVariant(selectedHeight, selectedAudioTrackId)
         if (StreamMode.HLS_VARIANT !in attemptedModes && hlsVariant != null) {
             attemptedModes.add(StreamMode.HLS_VARIANT)
@@ -1628,16 +1668,22 @@ class YouTubePlaybackService : MediaSessionService() {
                 .setUri(hlsVariant.url)
                 .setMediaMetadata(meta)
                 .build()
-            val src = HlsMediaSource.Factory(dsFactory).setLoadErrorHandlingPolicy(failFastPolicy).createMediaSource(item)
+            val src = HlsMediaSource.Factory(chunkedFactory).setLoadErrorHandlingPolicy(failFastPolicy).createMediaSource(item)
             applyTrackSelection()
-            p.setMediaSource(src, resumePosMs)
-            p.setPlaybackSpeed(playbackSpeed)
+            if (isLiveStream) {
+                p.setMediaSource(src)
+                p.setPlaybackSpeed(1.0f)
+            } else {
+                p.setMediaSource(src, resumePosMs)
+                p.setPlaybackSpeed(playbackSpeed)
+            }
             p.playWhenReady = playImmediately
             p.prepare()
             return true
         }
 
         // 3) HLS Master Manifest THIRD (live streams or separate-audio HLS manifests)
+        // Uses chunkedFactory directly (no SimpleCache) so live .m3u8 refreshes always hit the network.
         if (StreamMode.HLS_MASTER !in attemptedModes && !info.hlsUrl.isNullOrBlank()) {
             attemptedModes.add(StreamMode.HLS_MASTER)
             currentStreamMode = StreamMode.HLS_MASTER
@@ -1647,10 +1693,15 @@ class YouTubePlaybackService : MediaSessionService() {
                 .setUri(info.hlsUrl)
                 .setMediaMetadata(meta)
                 .build()
-            val src = HlsMediaSource.Factory(dsFactory).setLoadErrorHandlingPolicy(failFastPolicy).createMediaSource(item)
+            val src = HlsMediaSource.Factory(chunkedFactory).setLoadErrorHandlingPolicy(failFastPolicy).createMediaSource(item)
             applyTrackSelection()
-            p.setMediaSource(src, resumePosMs)
-            p.setPlaybackSpeed(playbackSpeed)
+            if (isLiveStream) {
+                p.setMediaSource(src)
+                p.setPlaybackSpeed(1.0f)
+            } else {
+                p.setMediaSource(src, resumePosMs)
+                p.setPlaybackSpeed(playbackSpeed)
+            }
             p.playWhenReady = playImmediately
             p.prepare()
             return true
