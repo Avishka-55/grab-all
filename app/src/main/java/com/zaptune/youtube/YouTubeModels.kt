@@ -96,7 +96,8 @@ data class VideoStreamInfo(
     val muxedStreams: List<StreamFormat>,
     val userAgent: String,
     val captionTracks: List<CaptionTrack> = emptyList(),
-    val sourceClient: String = ""
+    val sourceClient: String = "",
+    val isLive: Boolean = false
 ) {
     /** Distinct playable video heights sorted descending (e.g. 2160, 1440, 1080, 720, 480, 360). */
     fun availableHeights(): List<Int> {

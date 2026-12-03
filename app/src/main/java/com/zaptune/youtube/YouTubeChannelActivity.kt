@@ -116,6 +116,14 @@ class YouTubeChannelActivity : AppCompatActivity() {
             onQueue = { item, _ ->
                 YouTubePlaybackService.withService(this) { svc -> svc.addToQueue(item) }
                 Toast.makeText(this, "Added to queue", Toast.LENGTH_SHORT).show()
+            },
+            onAudioPlay = { item, _ ->
+                if (!item.isPlaylist) {
+                    YouTubePlaybackService.withService(this) { svc ->
+                        svc.playItem(item, audioOnly = true)
+                    }
+                    Toast.makeText(this, "🎧 Playing in Audio Mode", Toast.LENGTH_SHORT).show()
+                }
             }
         )
         val lm = LinearLayoutManager(this)

@@ -6,12 +6,12 @@
     android:background="@drawable/card_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="10dp">
+    android:padding="8dp">
 
     <!-- 16:9 Thumbnail + Duration / Playlist Badge -->
     <FrameLayout
-        android:layout_width="136dp"
-        android:layout_height="76dp"
+        android:layout_width="120dp"
+        android:layout_height="68dp"
         android:background="#0B0B12">
 
         <ImageView
@@ -40,7 +40,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -111,38 +111,55 @@
                 android:id="@+id/itemDownload"
                 android:layout_width="wrap_content"
                 android:layout_height="26dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:background="@drawable/yt_chip_selected"
                 android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:singleLine="true"
                 android:text="⬇ Save"
                 android:textColor="@color/zaptune_text"
-                android:textSize="11sp"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/itemAudio"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/yt_chip_bg"
+                android:gravity="center"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:singleLine="true"
+                android:text="🎧 Audio"
+                android:textColor="@color/zaptune_text"
+                android:textSize="10.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/itemQueue"
                 android:layout_width="wrap_content"
                 android:layout_height="26dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:background="@drawable/yt_chip_bg"
                 android:gravity="center"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:singleLine="true"
                 android:text="+ Queue"
                 android:textColor="@color/zaptune_subtext"
-                android:textSize="11sp" />
+                android:textSize="10.5sp" />
 
             <TextView
                 android:id="@+id/itemBookmark"
-                android:layout_width="28dp"
+                android:layout_width="25dp"
                 android:layout_height="26dp"
                 android:background="@drawable/yt_chip_bg"
                 android:gravity="center"
                 android:text="☆"
                 android:textColor="@color/zaptune_subtext"
-                android:textSize="13sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
     </LinearLayout>
 

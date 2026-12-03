@@ -229,17 +229,17 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
             selectTopTab(mainTabs[0], animate = true)
         }
         mainTabs[1].setOnClickListener {
-            selectTopTab(mainTabs[1], animate = true)
+            selectTopTab(mainTabs[1], animate = false)
             launchWithSmoothTransition(Intent(ctx, YouTubeActivity::class.java))
         }
         mainTabs[2].setOnClickListener {
-            selectTopTab(mainTabs[2], animate = true)
+            selectTopTab(mainTabs[2], animate = false)
             launchWithSmoothTransition(
                 Intent(ctx, YouTubeActivity::class.java).putExtra("start_mode", "music")
             )
         }
         mainTabs[3].setOnClickListener {
-            selectTopTab(mainTabs[3], animate = true)
+            selectTopTab(mainTabs[3], animate = false)
             launchWithSmoothTransition(Intent(ctx, SitesActivity::class.java))
         }
 
@@ -503,7 +503,11 @@ class ZapFragment : Fragment(), MainActivity.TabFragment {
         }
         val kind = LinkDetector.detect(url)
         val currentInput = linkInput.text?.toString()?.trim().orEmpty()
-        if (kind == LinkKind.UNKNOWN || url == dismissedClipboardUrl || url == currentInput) {
+        if (kind == LinkKind.UNKNOWN ||
+            !LinkDetector.isLikelyMediaUrl(url) ||
+            url == dismissedClipboardUrl ||
+            url == currentInput
+        ) {
             clipboardBanner.visibility = View.GONE
             return
         }

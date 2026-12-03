@@ -1836,6 +1836,10 @@ object YouTubeInnerTube {
                 "WEB_CREATOR" -> if (authHeaders != null) {
                     val creatorRoot = requestWebCreatorPlayer(videoId, visitorData, effectiveSts, authHeaders, cfg)
                     if (creatorRoot != null) {
+                        if (isLivePlayerRoot(creatorRoot)) {
+                            Log.d(TAG, "Live stream detected on WEB_CREATOR ($videoId); jumping to HLS client")
+                            break
+                        }
                         val verified = tryPotProtectedAdaptiveClient(
                             context = context,
                             videoId = videoId,
@@ -1857,6 +1861,10 @@ object YouTubeInnerTube {
                 "MWEB" -> if (authHeaders != null) {
                     val mwebRoot = requestMwebPlayer(videoId, visitorData, effectiveSts, authHeaders, cfg)
                     if (mwebRoot != null) {
+                        if (isLivePlayerRoot(mwebRoot)) {
+                            Log.d(TAG, "Live stream detected on MWEB ($videoId); jumping to HLS client")
+                            break
+                        }
                         val verified = tryPotProtectedAdaptiveClient(
                             context = context,
                             videoId = videoId,
@@ -1895,6 +1903,16 @@ object YouTubeInnerTube {
                             authHeaders = authHeaders,
                             sourceClient = "TV_SAMSUNG"
                         )
+                        if (isLivePlayerRoot(tvRoot)) {
+                            val liveInfo = parsed.info
+                            if (liveInfo != null &&
+                                (liveInfo.hlsVariants.isNotEmpty() || !liveInfo.hlsUrl.isNullOrBlank())
+                            ) {
+                                return parsed
+                            }
+                            Log.d(TAG, "Live stream on TV_SAMSUNG has no HLS ($videoId); jumping to WEB_SAFARI HLS")
+                            break
+                        }
                         if (parsed.info != null &&
                             parsed.info.videoStreams.isNotEmpty() &&
                             parsed.info.audioStreams.isNotEmpty()
@@ -1922,6 +1940,16 @@ object YouTubeInnerTube {
                             authHeaders = authHeaders,
                             sourceClient = "TV_API"
                         )
+                        if (isLivePlayerRoot(tvApiRoot)) {
+                            val liveInfo = parsed.info
+                            if (liveInfo != null &&
+                                (liveInfo.hlsVariants.isNotEmpty() || !liveInfo.hlsUrl.isNullOrBlank())
+                            ) {
+                                return parsed
+                            }
+                            Log.d(TAG, "Live stream on TV_API has no HLS ($videoId); jumping to WEB_SAFARI HLS")
+                            break
+                        }
                         if (parsed.info != null &&
                             parsed.info.videoStreams.isNotEmpty() &&
                             parsed.info.audioStreams.isNotEmpty()
@@ -1938,6 +1966,10 @@ object YouTubeInnerTube {
                 "WEB_REMIX" -> if (authHeaders != null) {
                     val remixRoot = requestWebRemixPlayer(videoId, visitorData, effectiveSts, authHeaders, cfg)
                     if (remixRoot != null) {
+                        if (isLivePlayerRoot(remixRoot)) {
+                            Log.d(TAG, "Live stream detected on WEB_REMIX ($videoId); jumping to HLS client")
+                            break
+                        }
                         val verified = tryPotProtectedAdaptiveClient(
                             context = context,
                             videoId = videoId,
@@ -2641,6 +2673,19 @@ object YouTubeInnerTube {
         val rawN: String?
     )
 
+    private fun isLivePlayerRoot(root: JSONObject): Boolean {
+        val details = root.optJSONObject("videoDetails") ?: return false
+        val durationSec = details.optString("lengthSeconds").toLongOrNull() ?: 0L
+        return details.optBoolean("isLive", false) ||
+            (details.optBoolean("isLiveContent", false) && durationSec <= 0L)
+    }
+
+    private fun isLiveSegmentedFormatUrl(url: String): Boolean =
+        url.contains("source=yt_live_broadcast") ||
+            url.contains("source=yt_premiere_broadcast") ||
+            url.contains("live=1") ||
+            url.contains("noclen=1")
+
     private fun parseDecryptedPlayerRoot(
         videoId: String,
         root: JSONObject,
@@ -2685,22 +2730,29 @@ object YouTubeInnerTube {
             }
         }
 
-        val decrypted = decryptStreamingDataObject(streamingData, poToken = poToken)
-        val videoStreams = decrypted?.videoStreams.orEmpty()
-        val audioStreams = decrypted?.audioStreams.orEmpty()
-        val muxedStreams = decrypted?.muxedStreams.orEmpty()
+        val details = root.optJSONObject("videoDetails")
+        val durationSec = details?.optString("lengthSeconds")?.toLongOrNull() ?: 0L
+        val isLive = details?.optBoolean("isLive", false) == true ||
+            (details?.optBoolean("isLiveContent", false) == true && durationSec <= 0L) ||
+            (effectiveHlsUrl != null && durationSec <= 0L)
+
+        // YouTube live adaptiveFormats are segmented DASH endpoints (`live=1&noclen=1`)
+        // that require &sq= sequence numbers and hang forever in ExoPlayer's ProgressiveMediaSource.
+        // Live streams must play via HLS (`hlsManifestUrl`), never progressive adaptive merge.
+        val decrypted = if (isLive) null else decryptStreamingDataObject(streamingData, poToken = poToken)
+        val videoStreams = decrypted?.videoStreams.orEmpty().filterNot { isLiveSegmentedFormatUrl(it.url) }
+        val audioStreams = decrypted?.audioStreams.orEmpty().filterNot { isLiveSegmentedFormatUrl(it.url) }
+        val muxedStreams = decrypted?.muxedStreams.orEmpty().filterNot { isLiveSegmentedFormatUrl(it.url) }
 
         if (effectiveHlsUrl == null && hlsVariants.isEmpty() && muxedStreams.isEmpty() &&
             (videoStreams.isEmpty() || audioStreams.isEmpty())
         ) {
-            return ResolveResult(null, "No playable stream URLs after V8 decryption")
+            return ResolveResult(null, if (isLive) "No live HLS manifest returned" else "No playable stream URLs after V8 decryption")
         }
 
-        val details = root.optJSONObject("videoDetails")
         val title = extractPlayerTitle(root, details).ifBlank { "YouTube Video" }
         val channel = extractPlayerChannel(root, details)
         val channelId = details?.optString("channelId").orEmpty().takeIf { it.startsWith("UC") }.orEmpty()
-        val durationSec = details?.optString("lengthSeconds")?.toLongOrNull() ?: 0L
         val views = formatViews(details?.optString("viewCount")?.toLongOrNull())
         val publishDate = extractPlayerPublishDate(root)
         val description = details?.optString("shortDescription").orEmpty()
@@ -2726,7 +2778,8 @@ object YouTubeInnerTube {
                 muxedStreams = muxedStreams,
                 userAgent = userAgent,
                 captionTracks = captions,
-                sourceClient = sourceClient
+                sourceClient = sourceClient,
+                isLive = isLive
             )
         )
     }
@@ -3247,14 +3300,25 @@ object YouTubeInnerTube {
         val captions = parseInnerTubeCaptions(root)
         val audioHints = extractOriginalAudioHints(streamingData, captions)
 
+        val details = root.optJSONObject("videoDetails")
+        val durationSec = details?.optString("lengthSeconds")?.toLongOrNull() ?: 0L
+        val rawHlsUrl = streamingData.optString("hlsManifestUrl").takeIf { it.startsWith("http") }
+        val isLive = details?.optBoolean("isLive", false) == true ||
+            (details?.optBoolean("isLiveContent", false) == true && durationSec <= 0L) ||
+            (rawHlsUrl != null && durationSec <= 0L)
+
         val videoStreams = mutableListOf<StreamFormat>()
         val audioStreams = mutableListOf<StreamFormat>()
         val muxedStreams = mutableListOf<StreamFormat>()
 
-        parseInnerTubeFormats(streamingData.optJSONArray("formats"), isMuxedDefault = true, videoStreams, audioStreams, muxedStreams)
-        parseInnerTubeFormats(streamingData.optJSONArray("adaptiveFormats"), isMuxedDefault = false, videoStreams, audioStreams, muxedStreams)
+        if (!isLive) {
+            parseInnerTubeFormats(streamingData.optJSONArray("formats"), isMuxedDefault = true, videoStreams, audioStreams, muxedStreams)
+            parseInnerTubeFormats(streamingData.optJSONArray("adaptiveFormats"), isMuxedDefault = false, videoStreams, audioStreams, muxedStreams)
+            videoStreams.removeAll { isLiveSegmentedFormatUrl(it.url) }
+            audioStreams.removeAll { isLiveSegmentedFormatUrl(it.url) }
+            muxedStreams.removeAll { isLiveSegmentedFormatUrl(it.url) }
+        }
 
-        val rawHlsUrl = streamingData.optString("hlsManifestUrl").takeIf { it.startsWith("http") }
         val effectiveHlsUrl: String? = rawHlsUrl
         var hlsVariants: List<StreamFormat> = emptyList()
         var hlsAudioTracks: List<HlsAudioTrack> = emptyList()
@@ -3278,11 +3342,9 @@ object YouTubeInnerTube {
             return ResolveResult(null, "No playable stream URLs")
         }
 
-        val details = root.optJSONObject("videoDetails")
         val title = extractPlayerTitle(root, details).ifBlank { "YouTube Video" }
         val channel = extractPlayerChannel(root, details)
         val channelId = details?.optString("channelId").orEmpty().takeIf { it.startsWith("UC") }.orEmpty()
-        val durationSec = details?.optString("lengthSeconds")?.toLongOrNull() ?: 0L
         val views = formatViews(details?.optString("viewCount")?.toLongOrNull())
         val publishDate = extractPlayerPublishDate(root)
         val description = details?.optString("shortDescription").orEmpty()
@@ -3308,7 +3370,8 @@ object YouTubeInnerTube {
                 muxedStreams = muxedStreams,
                 userAgent = userAgent,
                 captionTracks = captions,
-                sourceClient = clientName
+                sourceClient = clientName,
+                isLive = isLive
             )
         )
     }
@@ -3841,13 +3904,18 @@ object YouTubeInnerTube {
             }
             val captions = parseYtDlpCaptions(root)
 
+            val durationSec = root.optLong("duration", 0L)
+            val isLive = root.optBoolean("is_live", false) ||
+                root.optString("live_status").equals("is_live", ignoreCase = true) ||
+                (!hlsUrl.isNullOrBlank() && durationSec <= 0L)
+
             ResolveResult(
                 VideoStreamInfo(
                     videoId = videoId,
                     title = root.optString("title").orEmpty().ifBlank { "YouTube Video" },
                     channel = root.optString("uploader", root.optString("channel", "")),
                     channelId = root.optString("channel_id").orEmpty().takeIf { it.startsWith("UC") }.orEmpty(),
-                    durationSec = root.optLong("duration", 0L),
+                    durationSec = durationSec,
                     viewCount = formatViews(root.optLong("view_count", -1L).takeIf { it >= 0 }),
                     publishDate = formatPublishDate(root.optString("upload_date")),
                     description = root.optString("description", ""),
@@ -3856,12 +3924,13 @@ object YouTubeInnerTube {
                     hlsUrl = hlsUrl,
                     hlsVariants = hlsVariants,
                     hlsAudioTracks = parsedHlsAudio,
-                    videoStreams = videoStreams,
-                    audioStreams = audioStreams,
-                    muxedStreams = muxedStreams,
+                    videoStreams = if (isLive) emptyList() else videoStreams.filterNot { isLiveSegmentedFormatUrl(it.url) },
+                    audioStreams = if (isLive) emptyList() else audioStreams.filterNot { isLiveSegmentedFormatUrl(it.url) },
+                    muxedStreams = if (isLive) emptyList() else muxedStreams.filterNot { isLiveSegmentedFormatUrl(it.url) },
                     userAgent = detectedUa,
                     captionTracks = captions,
-                    sourceClient = "yt-dlp"
+                    sourceClient = "yt-dlp",
+                    isLive = isLive
                 )
             )
         } catch (e: Exception) {
@@ -4662,8 +4731,26 @@ object YouTubeInnerTube {
         val channel = extractText(obj.optJSONObject("ownerText"))
             .ifBlank { extractText(obj.optJSONObject("shortBylineText")) }
             .ifBlank { extractText(obj.optJSONObject("longBylineText")) }
-        val duration = extractText(obj.optJSONObject("lengthText"))
+        var duration = extractText(obj.optJSONObject("lengthText"))
         var isLive = duration.equals("LIVE", ignoreCase = true)
+        if (duration.isBlank() || !isLive) {
+            val overlays = obj.optJSONArray("thumbnailOverlays")
+            if (overlays != null) {
+                for (i in 0 until overlays.length()) {
+                    val ts = overlays.optJSONObject(i)
+                        ?.optJSONObject("thumbnailOverlayTimeStatusRenderer")
+                        ?: continue
+                    val style = ts.optString("style")
+                    val txt = extractText(ts.optJSONObject("text")).trim()
+                    if (style.contains("LIVE", ignoreCase = true) || txt.equals("LIVE", ignoreCase = true)) {
+                        isLive = true
+                    }
+                    if (duration.isBlank() && txt.isNotBlank()) {
+                        duration = txt
+                    }
+                }
+            }
+        }
         if (!isLive) {
             val badges = obj.optJSONArray("badges")
             if (badges != null) {
@@ -4685,6 +4772,7 @@ object YouTubeInnerTube {
             // playlistVideoRenderer packs views + posted date inside videoInfo.runs
             val infoRuns = obj.optJSONObject("videoInfo")?.optJSONArray("runs")
             if (infoRuns != null) {
+                val leftovers = mutableListOf<String>()
                 for (i in 0 until infoRuns.length()) {
                     val part = infoRuns.optJSONObject(i)?.optString("text").orEmpty()
                         .trim().trim('•', '·', ' ')
@@ -4693,6 +4781,15 @@ object YouTubeInnerTube {
                     when {
                         views.isBlank() && (low.contains("view") || low.contains("watching")) -> views = part
                         publishedTime.isBlank() && looksLikeRelativeOrDate(low) -> publishedTime = part
+                        else -> leftovers.add(part)
+                    }
+                }
+                for (part in leftovers) {
+                    if (!part.any(Char::isDigit)) continue
+                    if (views.isBlank()) {
+                        views = part
+                    } else if (publishedTime.isBlank()) {
+                        publishedTime = part
                     }
                 }
             }
@@ -4781,58 +4878,153 @@ object YouTubeInnerTube {
         val metaRows = meta?.optJSONObject("metadata")
             ?.optJSONObject("contentMetadataViewModel")
             ?.optJSONArray("metadataRows")
-        val allParts = mutableListOf<String>()
+        val rows = mutableListOf<List<String>>()
         if (metaRows != null) {
             for (r in 0 until metaRows.length()) {
                 val parts = metaRows.optJSONObject(r)?.optJSONArray("metadataParts") ?: continue
+                val rowTexts = mutableListOf<String>()
                 for (p in 0 until parts.length()) {
-                    val txt = parts.optJSONObject(p)
-                        ?.optJSONObject("text")
+                    val partObj = parts.optJSONObject(p) ?: continue
+                    val raw = partObj.optJSONObject("text")
                         ?.optString("content")
                         .orEmpty()
                         .trim()
-                    if (txt.isNotBlank()) allParts.add(txt)
+                        .ifBlank {
+                            partObj.optJSONObject("avatarStack")
+                                ?.optJSONObject("avatarStackViewModel")
+                                ?.optJSONObject("text")
+                                ?.optString("content")
+                                .orEmpty()
+                                .trim()
+                        }
+                    if (raw.isBlank()) continue
+                    val splitParts = raw.split('·', '•')
+                        .map { it.trim() }
+                        .filter { it.isNotBlank() }
+                    rowTexts.addAll(splitParts)
                 }
+                if (rowTexts.isNotEmpty()) rows.add(rowTexts)
             }
         }
         var channel = ""
         var views = ""
         var publishedTime = ""
-        for (part in allParts) {
-            val low = part.lowercase()
-            when {
-                views.isBlank() && (low.contains("view") || low.contains("watching")) -> views = part
-                publishedTime.isBlank() && looksLikeRelativeOrDate(low) -> publishedTime = part
-                channel.isBlank() -> channel = part
+        if (rows.size >= 2) {
+            // Row 0 is the channel / collaborator row; Row 1+ holds views & publish time.
+            for (part in rows[0]) {
+                val low = part.lowercase()
+                when {
+                    views.isBlank() && (low.contains("view") || low.contains("watching")) -> views = part
+                    publishedTime.isBlank() && looksLikeRelativeOrDate(low) -> publishedTime = part
+                    channel.isBlank() -> channel = part
+                }
+            }
+            val statParts = mutableListOf<String>()
+            for (r in 1 until rows.size) {
+                statParts.addAll(rows[r])
+            }
+            val unmatchedStats = mutableListOf<String>()
+            for (part in statParts) {
+                val low = part.lowercase()
+                when {
+                    views.isBlank() && (low.contains("view") || low.contains("watching")) -> views = part
+                    publishedTime.isBlank() && looksLikeRelativeOrDate(low) -> publishedTime = part
+                    else -> unmatchedStats.add(part)
+                }
+            }
+            // Language-independent fallback (for VPN / non-English locales where views/dates
+            // are localized e.g. "12K Aufrufe", "12 k vues", "1.2万 回視聴", "vor 2 Tagen").
+            for (part in unmatchedStats) {
+                if (!part.any(Char::isDigit)) continue
+                if (views.isBlank()) {
+                    views = part
+                } else if (publishedTime.isBlank()) {
+                    publishedTime = part
+                }
+            }
+        } else {
+            val singleRow = rows.firstOrNull().orEmpty()
+            val unmatched = mutableListOf<String>()
+            for (part in singleRow) {
+                val low = part.lowercase()
+                when {
+                    views.isBlank() && (low.contains("view") || low.contains("watching")) -> views = part
+                    publishedTime.isBlank() && looksLikeRelativeOrDate(low) -> publishedTime = part
+                    channel.isBlank() -> channel = part
+                    else -> unmatched.add(part)
+                }
+            }
+            for (part in unmatched) {
+                if (!part.any(Char::isDigit)) continue
+                if (views.isBlank()) {
+                    views = part
+                } else if (publishedTime.isBlank()) {
+                    publishedTime = part
+                }
             }
         }
         if (channel.isBlank()) {
-            channel = allParts.firstOrNull().orEmpty()
+            channel = rows.firstOrNull()?.firstOrNull().orEmpty()
         }
 
         val imgView = obj.optJSONObject("contentImage")
         val thumbModel = imgView?.optJSONObject("collectionThumbnailViewModel")
             ?.optJSONObject("primaryThumbnail")
             ?.optJSONObject("thumbnailViewModel")
+            ?: imgView?.optJSONObject("decoratedThumbnailViewModel")
+                ?.optJSONObject("thumbnail")
+                ?.optJSONObject("thumbnailViewModel")
             ?: imgView?.optJSONObject("thumbnailViewModel")
         val sources = thumbModel?.optJSONObject("image")?.optJSONArray("sources")
         var badgeText = ""
+        var isLiveFromStyle = false
+        val durationRegex = Regex("""^\d{1,2}(:\d{2}){1,2}$""")
+        val badgeCandidates = mutableListOf<Pair<String, Boolean>>() // (text, isLiveStyle)
+
+        fun collectBadgeArray(arr: JSONArray?) {
+            if (arr == null) return
+            for (j in 0 until arr.length()) {
+                val entry = arr.optJSONObject(j) ?: continue
+                val badgeObj = entry.optJSONObject("thumbnailBadgeViewModel")
+                    ?: entry.optJSONObject("badgeViewModel")
+                    ?: entry
+                val text = badgeObj.optString("text")
+                    .ifBlank { badgeObj.optString("label") }
+                    .trim()
+                val style = badgeObj.optString("badgeStyle")
+                val liveStyled = style.contains("LIVE", ignoreCase = true) ||
+                    text.equals("LIVE", ignoreCase = true)
+                if (liveStyled) isLiveFromStyle = true
+                if (text.isNotBlank()) {
+                    badgeCandidates.add(text to liveStyled)
+                }
+            }
+        }
+
         val overlays = thumbModel?.optJSONArray("overlays")
         if (overlays != null) {
             for (i in 0 until overlays.length()) {
-                val badges = overlays.optJSONObject(i)
-                    ?.optJSONObject("thumbnailOverlayBadgeViewModel")
-                    ?.optJSONArray("thumbnailBadges")
-                    ?: continue
-                val t = badges.optJSONObject(0)
-                    ?.optJSONObject("thumbnailBadgeViewModel")
-                    ?.optString("text")
-                    .orEmpty()
-                if (t.isNotBlank()) {
-                    badgeText = t
-                    break
+                val ov = overlays.optJSONObject(i) ?: continue
+                // YouTube 2025/2026 Home & VPN video cards store duration here:
+                collectBadgeArray(ov.optJSONObject("thumbnailBottomOverlayViewModel")?.optJSONArray("badges"))
+                // Legacy lockupViewModel & playlists store badges here:
+                collectBadgeArray(ov.optJSONObject("thumbnailOverlayBadgeViewModel")?.optJSONArray("thumbnailBadges"))
+                // Fallback time status overlay:
+                ov.optJSONObject("thumbnailOverlayTimeStatusRenderer")?.let { ts ->
+                    val text = extractText(ts.optJSONObject("text")).trim()
+                    val liveStyled = ts.optString("style").contains("LIVE", ignoreCase = true) ||
+                        text.equals("LIVE", ignoreCase = true)
+                    if (liveStyled) isLiveFromStyle = true
+                    if (text.isNotBlank()) badgeCandidates.add(text to liveStyled)
                 }
             }
+        }
+        badgeText = if (isPlaylist) {
+            badgeCandidates.firstOrNull()?.first.orEmpty()
+        } else {
+            badgeCandidates.firstOrNull { durationRegex.matches(it.first) }?.first
+                ?: badgeCandidates.firstOrNull { it.second }?.first
+                ?: badgeCandidates.firstOrNull()?.first.orEmpty()
         }
         var thumb = ""
         if (sources != null && sources.length() > 0) {
@@ -4846,12 +5038,12 @@ object YouTubeInnerTube {
         val channelId = if (!isPlaylist) extractChannelIdFromAvatar(metaImage) else ""
         val channelAvatar = if (!isPlaylist) extractAvatarUrl(metaImage) else ""
 
-        val isLive = !isPlaylist && badgeText.equals("LIVE", ignoreCase = true)
+        val isLive = !isPlaylist && (isLiveFromStyle || badgeText.equals("LIVE", ignoreCase = true))
         return YtItem(
             id = id,
             title = title,
             channel = channel,
-            duration = if (!isPlaylist) badgeText else "",
+            duration = if (!isPlaylist) (if (isLive) "LIVE" else badgeText) else "",
             views = if (!isPlaylist) views else "",
             publishedTime = if (!isPlaylist) publishedTime else "",
             thumbnailUrl = thumb,

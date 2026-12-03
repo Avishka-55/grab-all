@@ -23,7 +23,8 @@ class YtItemAdapter(
     private val onQueue: (YtItem, Int) -> Unit,
     private val onBookmarkChanged: ((YtItem, Boolean) -> Unit)? = null,
     private val isQueueMode: () -> Boolean = { false },
-    private val onChannelClick: ((YtItem) -> Unit)? = null
+    private val onChannelClick: ((YtItem) -> Unit)? = null,
+    private val onAudioPlay: ((YtItem, Int) -> Unit)? = null
 ) : RecyclerView.Adapter<YtItemAdapter.Holder>() {
 
     private val items: MutableList<YtItem> = mutableListOf()
@@ -140,6 +141,16 @@ class YtItemAdapter(
         holder.queueBtn.visibility = if (item.isPlaylist && !queueMode) View.GONE else View.VISIBLE
         holder.queueBtn.text = if (queueMode) "Remove" else "+ Queue"
 
+        holder.audioBtn?.let { btn ->
+            if (!item.isPlaylist && onAudioPlay != null) {
+                btn.visibility = View.VISIBLE
+                btn.setOnClickListener { onAudioPlay.invoke(item, position) }
+            } else {
+                btn.visibility = View.GONE
+                btn.setOnClickListener(null)
+            }
+        }
+
         holder.itemView.setOnClickListener { onClick(item, position) }
         holder.downloadBtn.setOnClickListener { onDownload(item) }
         holder.queueBtn.setOnClickListener { onQueue(item, position) }
@@ -165,6 +176,7 @@ class YtItemAdapter(
         val title: TextView = view.findViewById(R.id.itemTitle)
         val meta: TextView = view.findViewById(R.id.itemMeta)
         val downloadBtn: TextView = view.findViewById(R.id.itemDownload)
+        val audioBtn: TextView? = view.findViewById(R.id.itemAudio)
         val queueBtn: TextView = view.findViewById(R.id.itemQueue)
         val bookmark: TextView = view.findViewById(R.id.itemBookmark)
 

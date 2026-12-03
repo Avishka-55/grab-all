@@ -413,6 +413,14 @@ class YouTubePlayerActivity : AppCompatActivity() {
                         )
                     )
                 }
+            },
+            onAudioPlay = { item, _ ->
+                if (!item.isPlaylist) {
+                    YouTubePlaybackService.withService(this) { svc ->
+                        svc.playItem(item, audioOnly = true)
+                    }
+                    Toast.makeText(this, "🎧 Playing in Audio Mode", Toast.LENGTH_SHORT).show()
+                }
             }
         )
         relatedList.layoutManager = LinearLayoutManager(this)
